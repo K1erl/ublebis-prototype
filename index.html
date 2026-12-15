@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UBLEBIS prototype</title>
+<meta name="claude:search" content="Clickable prototype of UBLEBIS, a laboratory equipment borrowing and inventory system for a university lab. Four screens: digital borrower slip with counter checkout, class period reservation, incident log with payment slip, and live inventory dashboard with reports. Sample data only.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6f5;--surf:#fff;--ink:#12302f;--mut:#5c6e6d;--line:#d5dedc;--acc:#0f5c58;--accf:#fff;--warn:#b4570a;--ok:#1d7a3e;--bad:#b3261e;--chip:#e5efed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1b1a;--surf:#152827;--ink:#e6f0ee;--mut:#9bb0ad;--line:#27403e;--acc:#5fc4bb;--accf:#06201e;--warn:#f0a35a;--ok:#6fd392;--bad:#ff8a80;--chip:#1e3735}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1b1a;--surf:#152827;--ink:#e6f0ee;--mut:#9bb0ad;--line:#27403e;--acc:#5fc4bb;--accf:#06201e;--warn:#f0a35a;--ok:#6fd392;--bad:#ff8a80;--chip:#1e3735}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:17px;margin:0 0 4px}p{margin:0 0 10px}.mut{color:var(--mut);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+nav button{flex:none;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--acc);color:var(--accf);border-color:var(--acc)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{background:var(--acc);color:var(--accf);border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:500;cursor:pointer;margin-top:10px}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:500}
+.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--chip)}
+.b.ok{color:var(--ok)}.b.out{color:var(--warn)}.b.rep{color:var(--bad)}
+.note{border-left:3px solid var(--acc);padding:8px 12px;background:var(--chip);border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.slip{border:1px dashed var(--mut);padding:14px;border-radius:6px;font-size:14px;margin-top:12px}
+.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>UBLEBIS</h1>
+<p class="mut">University of Batangas Laboratory Equipment Borrowing and Inventory System. Prototype with sample data.</p>
+<nav role="tablist" id="tabs"></nav>
+
+<section id="s1" class="card">
+<h2>Figure 7.1 Digital borrower slip and counter checkout</h2>
+<p class="mut">Pain point PP-01. Students fill this in before class. The custodian only verifies at the counter.</p>
+<div class="row">
+<div><label>Student ID</label><input id="sid" value="23-00001"></div>
+<div><label>Class schedule</label><select id="sch"><option>ENG-302-MON-09 (9:00 to 12:00)</option><option>ENG-310-TUE-13 (1:00 to 4:00)</option></select></div>
+</div>
+<label>Apparatus</label>
+<div class="row"><select id="item"></select><input id="qty" type="number" min="1" value="1" aria-label="Quantity"></div>
+<button class="btn alt" id="add">Add item</button>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Qty</th><th></th></tr></thead><tbody id="cart"></tbody></table></div>
+<button class="btn" id="submit">Submit slip</button>
+<div id="slipOut" class="note" hidden></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h2>Counter checkout (custodian)</h2>
+<label>Approved slip</label><input id="chk" value="SLP-0107">
+<label><input type="checkbox" id="idc" style="width:auto"> Student ID card received and held at the counter</label>
+<label><input type="checkbox" id="cond" style="width:auto"> Items inspected, condition is good</label>
+<button class="btn" id="rel">Release apparatus</button>
+<div id="relOut" class="note" hidden></div>
+</section>
+
+<section id="s2" class="card" hidden>
+<h2>Figure 7.2 Class period reservation and instructor approval</h2>
+<p class="mut">Pain point PP-02. Bookings are limited to an active class period. Overnight loans are blocked.</p>
+<div class="row">
+<div><label>Section</label><select id="rsec"><option>BSCE 3-1</option><option>BSEE 3-2</option></select></div>
+<div><label>Class period</label><select id="rper"><option value="0">Monday, 9:00 to 12:00</option><option value="1">Tuesday, 1:00 to 4:00</option><option value="2">Tomorrow, overnight (not allowed)</option></select></div>
+<div><label>Apparatus</label><select id="ritem"></select></div>
+<div><label>Students in section</label><input id="rn" type="number" min="1" value="36"></div>
+</div>
+<button class="btn" id="rcalc">Check stock and group size</button>
+<div id="rOut" class="note" hidden></div>
+<h2 style="margin-top:18px">Pending approvals</h2>
+<div class="tbl"><table><thead><tr><th>Slip</th><th>Student</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody id="pend"></tbody></table></div>
+</section>
+
+<section id="s3" class="card" hidden>
+<h2>Figure 7.3 Incident log and Outdoor Payment Slip</h2>
+<p class="mut">Pain point PP-03. The system records the incident and prints a slip. Cash is paid only at the Cashier Office.</p>
+<div class="row">
+<div><label>Slip</label><input id="islip" value="SLP-0098"></div>
+<div><label>Student contact number</label><input id="icon" value="09171234567"></div>
+<div><label>Apparatus</label><select id="iitem"></select></div>
+<div><label>Incident type</label><select id="itype"><option>DAMAGED</option><option>LOST</option><option>OVERDUE</option></select></div>
+<div><label>Penalty (PHP)</label><input id="iamt" type="number" value="450"></div>
+</div>
+<button class="btn" id="ilog">Log incident and create slip</button>
+<div id="iOut" class="slip" hidden></div>
+<h2 style="margin-top:18px">Incident records</h2>
+<div class="tbl"><table><thead><tr><th>Slip no.</th><th>Item</th><th>Type</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="irec"></tbody></table></div>
+</section>
+
+<section id="s4" class="card" hidden>
+<h2>Figure 7.4 Live inventory dashboard and usage reports</h2>
+<p class="mut">Pain point PP-04. Counts update after every checkout and return.</p>
+<div class="row"><select id="fcat"><option>All categories</option><option>Electronics</option><option>Physics</option><option>Mechanics</option></select>
+<select id="fst"><option>All statuses</option><option>AVAILABLE</option><option>CHECKED_OUT</option><option>UNDER_REPAIR</option></select></div>
+<div class="tbl"><table><thead><tr><th>Code</th><th>Equipment</th><th>Available</th><th>Status</th></tr></thead><tbody id="inv"></tbody></table></div>
+<h2 style="margin-top:18px">Usage report</h2>
+<div id="rep"></div>
+<button class="btn alt" id="audit">Create pre-semester audit summary</button>
+<div id="aOut" class="note" hidden></div>
+</section>
+</div>
+<script>
+const inv=[
+{c:"LAB-OSC-014",n:"Digital storage oscilloscope",cat:"Electronics",t:25,a:18,s:"AVAILABLE",u:62},
+{c:"LAB-MMT-022",n:"Digital multimeter",cat:"Electronics",t:40,a:6,s:"CHECKED_OUT",u:118},
+{c:"LAB-PSU-009",n:"DC power supply",cat:"Electronics",t:20,a:14,s:"AVAILABLE",u:47},
+{c:"LAB-CAL-003",n:"Vernier caliper",cat:"Mechanics",t:30,a:2,s:"CHECKED_OUT",u:90},
+{c:"LAB-SPR-011",n:"Spring scale set",cat:"Physics",t:15,a:0,s:"UNDER_REPAIR",u:31}];
+const $=id=>document.getElementById(id);
+const bc=s=>s=="AVAILABLE"?"ok":s=="CHECKED_OUT"?"out":"rep";
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const opts=inv.map(i=>`<option>${i.n}</option>`).join("");
+["item","ritem","iitem"].forEach(i=>$(i).innerHTML=opts);
+const titles=["Figure 7.1 Borrower slip","Figure 7.2 Reservation","Figure 7.3 Incident log","Figure 7.4 Dashboard"];
+titles.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=()=>show(i);$("tabs").appendChild(b)});
+function show(k){[1,2,3,4].forEach(i=>$("s"+i).hidden=i!=k+1);[...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-selected",i==k))}
+show(0);
+let cart=[],n=108;
+function drawCart(){$("cart").innerHTML=cart.length?cart.map((c,i)=>`<tr><td>${esc(c.n)}</td><td>${c.q}</td><td><button class="btn alt" style="margin:0;padding:3px 8px" onclick="cart.splice(${i},1);drawCart()">Remove</button></td></tr>`).join(""):`<tr><td colspan="3" class="mut">No items yet. Pick an apparatus and add it.</td></tr>`}
+drawCart();
+$("add").onclick=()=>{const q=+$("qty").value;if(q>0){cart.push({n:$("item").value,q});drawCart()}};
+$("submit").onclick=()=>{const o=$("slipOut");o.hidden=false;if(!cart.length){o.textContent="Add at least one apparatus before submitting.";return}
+o.textContent=`Slip SLP-0${n++} sent to the instructor for approval. Student ${$("sid").value}, ${$("sch").value}, ${cart.length} item type(s).`;cart=[];drawCart()};
+$("rel").onclick=()=>{const o=$("relOut");o.hidden=false;o.textContent=!$("idc").checked||!$("cond").checked?"Confirm the ID card and the item condition before releasing.":`${$("chk").value} released. Equipment status is now CHECKED_OUT and the return alert is set for the end of the class period.`};
+$("rcalc").onclick=()=>{const o=$("rOut");o.hidden=false;if($("rper").value=="2"){o.textContent="Overnight and multi-day loans are not allowed. Choose an active class period.";return}
+const it=inv.find(i=>i.n==$("ritem").value),n=+$("rn").value,per=2,need=Math.ceil(n/per);
+o.textContent=it.a>=need?`${it.a} units available. Enough for ${n} students at 2 per unit.`:`Only ${it.a} units available. Suggested group size is ${Math.ceil(n/Math.max(it.a,1))} students per unit, sent to the instructor.`};
+const pend=[["SLP-0104","23-00212","Multimeter x6","PENDING"],["SLP-0105","23-00377","Oscilloscope x4","PENDING"]];
+function drawPend(){$("pend").innerHTML=pend.map((p,i)=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td><span class="b ${p[3]=="PENDING"?"out":"ok"}">${p[3]}</span></td><td>${p[3]=="PENDING"?`<button class="btn" style="margin:0;padding:4px 10px" onclick="pend[${i}][3]='APPROVED';drawPend()">Approve</button>`:""}</td></tr>`).join("")}
+drawPend();
+const irec=[["OPS-2026-0041","Vernier caliper","DAMAGED","450.00","UNPAID"]];let on=42;
+function drawI(){$("irec").innerHTML=irec.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="b ${r[4]=="CLEARED"?"ok":"out"}">${r[4]}</span></td><td>${r[4]=="UNPAID"?`<button class="btn alt" style="margin:0;padding:4px 10px" onclick="irec[${i}][4]='CLEARED';drawI()">Cashier confirms payment</button>`:""}</td></tr>`).join("")}
+drawI();
+$("ilog").onclick=()=>{const no="OPS-2026-00"+(on++),o=$("iOut");o.hidden=false;
+o.innerHTML=`<b>Outdoor Payment Slip ${no}</b><br>Slip: ${esc($("islip").value)}<br>Contact: ${esc($("icon").value)}<br>Item: ${esc($("iitem").value)} (${$("itype").value})<br>Amount due: PHP ${(+$("iamt").value).toFixed(2)}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.<br><br><button class="btn alt" onclick="this.textContent='Sent to printer'">Print slip</button>`;
+irec.push([no,$("iitem").value,$("itype").value,(+$("iamt").value).toFixed(2),"UNPAID"]);drawI()};
+function drawInv(){const c=$("fcat").value,s=$("fst").value;
+$("inv").innerHTML=inv.filter(i=>(c.startsWith("All")||i.cat==c)&&(s.startsWith("All")||i.s==s)).map(i=>`<tr><td>${i.c}</td><td>${i.n}</td><td>${i.a} of ${i.t}</td><td><span class="b ${bc(i.s)}">${i.s}</span></td></tr>`).join("")||`<tr><td colspan="4" class="mut">No equipment matches these filters.</td></tr>`;
+const mx=Math.max(...inv.map(i=>i.u));$("rep").innerHTML=[...inv].sort((a,b)=>b.u-a.u).map(i=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${i.n}</span><span class="mut">${i.u} loans this term</span></div><div class="bar"><i style="width:${i.u/mx*100}%"></i></div></div>`).join("")}
+$("fcat").onchange=$("fst").onchange=drawInv;drawInv();
+$("audit").onclick=()=>{const t=inv.reduce((a,i)=>a+i.t,0),a=inv.reduce((x,i)=>x+i.a,0),o=$("aOut");o.hidden=false;o.textContent=`Audit summary: ${t} units owned, ${a} on the shelf, ${inv.filter(i=>i.s=="UNDER_REPAIR").length} item type under repair. Ready for the Department Head.`};
+</script>
+</body>
+</html>
