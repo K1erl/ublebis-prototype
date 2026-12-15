@@ -49,15 +49,15 @@ input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border
 <label>Apparatus</label>
 <div class="row"><select id="item"></select><input id="qty" type="number" min="1" value="1" aria-label="Quantity"></div>
 <button class="btn alt" id="add">Add item</button>
-<div class="tbl"><table><thead><tr><th>Item</th><th>Qty</th><th></th></tr></thead><tbody id="cart"></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Qty</th><th></th></tr></thead><tbody id="cartBody"></tbody></table></div>
 <button class="btn" id="submit">Submit slip</button>
 <div id="slipOut" class="note" hidden></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
 <h2>Counter checkout (custodian)</h2>
 <label>Approved slip</label><input id="chk" value="SLP-0107">
 <label><input type="checkbox" id="idc" style="width:auto"> Student ID card received and held at the counter</label>
-<label><input type="checkbox" id="cond" style="width:auto"> Items inspected, condition is good</label>
-<button class="btn" id="rel">Release apparatus</button>
+<label><input type="checkbox" id="cond" style="width:auto"> Items inspected, condition is good (also needed for returns)</label>
+<button class="btn" id="rel">Release apparatus</button> <button class="btn alt" id="ret">Receive return</button>
 <div id="relOut" class="note" hidden></div>
 </section>
 
@@ -73,7 +73,7 @@ input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border
 <button class="btn" id="rcalc">Check stock and group size</button>
 <div id="rOut" class="note" hidden></div>
 <h2 style="margin-top:18px">Pending approvals</h2>
-<div class="tbl"><table><thead><tr><th>Slip</th><th>Student</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody id="pend"></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Slip</th><th>Student</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody id="pendBody"></tbody></table></div>
 </section>
 
 <section id="s3" class="card" hidden>
@@ -89,7 +89,7 @@ input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border
 <button class="btn" id="ilog">Log incident and create slip</button>
 <div id="iOut" class="slip" hidden></div>
 <h2 style="margin-top:18px">Incident records</h2>
-<div class="tbl"><table><thead><tr><th>Slip no.</th><th>Item</th><th>Type</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="irec"></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Slip no.</th><th>Item</th><th>Type</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="incBody"></tbody></table></div>
 </section>
 
 <section id="s4" class="card" hidden>
@@ -97,7 +97,7 @@ input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border
 <p class="mut">Pain point PP-04. Counts update after every checkout and return.</p>
 <div class="row"><select id="fcat"><option>All categories</option><option>Electronics</option><option>Physics</option><option>Mechanics</option></select>
 <select id="fst"><option>All statuses</option><option>AVAILABLE</option><option>CHECKED_OUT</option><option>UNDER_REPAIR</option></select></div>
-<div class="tbl"><table><thead><tr><th>Code</th><th>Equipment</th><th>Available</th><th>Status</th></tr></thead><tbody id="inv"></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>Code</th><th>Equipment</th><th>Available</th><th>Status</th></tr></thead><tbody id="invBody"></tbody></table></div>
 <h2 style="margin-top:18px">Usage report</h2>
 <div id="rep"></div>
 <button class="btn alt" id="audit">Create pre-semester audit summary</button>
@@ -105,45 +105,70 @@ input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border
 </section>
 </div>
 <script>
-const inv=[
-{c:"LAB-OSC-014",n:"Digital storage oscilloscope",cat:"Electronics",t:25,a:18,s:"AVAILABLE",u:62},
-{c:"LAB-MMT-022",n:"Digital multimeter",cat:"Electronics",t:40,a:6,s:"CHECKED_OUT",u:118},
-{c:"LAB-PSU-009",n:"DC power supply",cat:"Electronics",t:20,a:14,s:"AVAILABLE",u:47},
-{c:"LAB-CAL-003",n:"Vernier caliper",cat:"Mechanics",t:30,a:2,s:"CHECKED_OUT",u:90},
-{c:"LAB-SPR-011",n:"Spring scale set",cat:"Physics",t:15,a:0,s:"UNDER_REPAIR",u:31}];
+const stock=[
+{c:"LAB-OSC-014",n:"Digital storage oscilloscope",cat:"Electronics",t:25,a:18,s:"",u:62},
+{c:"LAB-MMT-022",n:"Digital multimeter",cat:"Electronics",t:40,a:6,s:"",u:118},
+{c:"LAB-PSU-009",n:"DC power supply",cat:"Electronics",t:20,a:14,s:"",u:47},
+{c:"LAB-CAL-003",n:"Vernier caliper",cat:"Mechanics",t:30,a:0,s:"",u:90},
+{c:"LAB-SPR-011",n:"Spring scale set",cat:"Physics",t:15,a:0,s:"UNDER_REPAIR",u:31},
+{c:"LAB-CAM-031",n:"Digital camera",cat:"Electronics",t:6,a:4,s:"",u:20}];
 const $=id=>document.getElementById(id);
+const st=i=>i.s=="UNDER_REPAIR"?i.s:(i.a>0?"AVAILABLE":"CHECKED_OUT");
 const bc=s=>s=="AVAILABLE"?"ok":s=="CHECKED_OUT"?"out":"rep";
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const opts=inv.map(i=>`<option>${i.n}</option>`).join("");
+const find=n=>stock.find(i=>i.n==n);
+const txt=a=>a.map(c=>c.n+" x"+c.q).join(", ");
+const opts=stock.map(i=>`<option>${i.n}</option>`).join("");
 ["item","ritem","iitem"].forEach(i=>$(i).innerHTML=opts);
-const titles=["Figure 7.1 Borrower slip","Figure 7.2 Reservation","Figure 7.3 Incident log","Figure 7.4 Dashboard"];
-titles.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=()=>show(i);$("tabs").appendChild(b)});
+["Figure 7.1 Borrower slip","Figure 7.2 Reservation","Figure 7.3 Incident log","Figure 7.4 Dashboard"].forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=()=>show(i);$("tabs").appendChild(b)});
 function show(k){[1,2,3,4].forEach(i=>$("s"+i).hidden=i!=k+1);[...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-selected",i==k))}
 show(0);
-let cart=[],n=108;
-function drawCart(){$("cart").innerHTML=cart.length?cart.map((c,i)=>`<tr><td>${esc(c.n)}</td><td>${c.q}</td><td><button class="btn alt" style="margin:0;padding:3px 8px" onclick="cart.splice(${i},1);drawCart()">Remove</button></td></tr>`).join(""):`<tr><td colspan="3" class="mut">No items yet. Pick an apparatus and add it.</td></tr>`}
+let cartItems=[],n=108;
+const slips={"SLP-0107":{sid:"23-00150",items:[{n:"Digital multimeter",q:2}],st:"APPROVED"},"SLP-0104":{sid:"23-00212",items:[{n:"Digital multimeter",q:6}],st:"PENDING"},"SLP-0105":{sid:"23-00377",items:[{n:"Digital storage oscilloscope",q:4}],st:"PENDING"}};
+function drawCart(){$("cartBody").innerHTML=cartItems.length?cartItems.map((c,i)=>`<tr><td>${esc(c.n)}</td><td>${c.q}</td><td><button class="btn alt" style="margin:0;padding:3px 8px" data-rm="${i}">Remove</button></td></tr>`).join(""):`<tr><td colspan="3" class="mut">No items yet. Pick an apparatus and add it.</td></tr>`}
 drawCart();
-$("add").onclick=()=>{const q=+$("qty").value;if(q>0){cart.push({n:$("item").value,q});drawCart()}};
-$("submit").onclick=()=>{const o=$("slipOut");o.hidden=false;if(!cart.length){o.textContent="Add at least one apparatus before submitting.";return}
-o.textContent=`Slip SLP-0${n++} sent to the instructor for approval. Student ${$("sid").value}, ${$("sch").value}, ${cart.length} item type(s).`;cart=[];drawCart()};
-$("rel").onclick=()=>{const o=$("relOut");o.hidden=false;o.textContent=!$("idc").checked||!$("cond").checked?"Confirm the ID card and the item condition before releasing.":`${$("chk").value} released. Equipment status is now CHECKED_OUT and the return alert is set for the end of the class period.`};
+$("cartBody").onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){cartItems.splice(+i,1);drawCart()}};
+$("add").onclick=()=>{const q=+$("qty").value;if(q>0){cartItems.push({n:$("item").value,q});drawCart()}};
+$("submit").onclick=()=>{const o=$("slipOut");o.hidden=false;
+if(!cartItems.length){const q=+$("qty").value;if(q>0)cartItems.push({n:$("item").value,q})}
+if(!cartItems.length){o.textContent="Enter a quantity of 1 or more.";return}
+const id="SLP-0"+n++;slips[id]={sid:$("sid").value,items:cartItems.slice(),st:"PENDING"};
+o.textContent=`Submitted. Slip ${id} was sent to the instructor for approval. Student ${$("sid").value}, ${$("sch").value}. Items: ${txt(cartItems)}.`;
+cartItems=[];drawCart();drawPend();o.scrollIntoView({block:"nearest"})};
+$("rel").onclick=()=>{const o=$("relOut"),k=$("chk").value.trim().toUpperCase(),s=slips[k];o.hidden=false;
+if(!s){o.textContent="Slip not found. Check the slip number.";return}
+if(s.st=="PENDING"){o.textContent="This slip is not approved by the instructor yet. Approve it in Figure 7.2 first.";return}
+if(s.st!="APPROVED"){o.textContent=`This slip is already ${s.st.replace("_"," ")}.`;return}
+if(!$("idc").checked||!$("cond").checked){o.textContent="Confirm the ID card and the item condition before releasing.";return}
+const sh=s.items.find(c=>find(c.n).a<c.q);if(sh){o.textContent=`Not enough ${sh.n} on the shelf. ${find(sh.n).a} left.`;return}
+s.items.forEach(c=>find(c.n).a-=c.q);s.st="CHECKED_OUT";
+o.textContent=`${k} released: ${txt(s.items)}. Shelf counts are updated and the return alert is set for the end of the class period.`;drawPend();drawInv()};
+$("ret").onclick=()=>{const o=$("relOut"),k=$("chk").value.trim().toUpperCase(),s=slips[k];o.hidden=false;
+if(!s){o.textContent="Slip not found. Check the slip number.";return}
+if(s.st!="CHECKED_OUT"){o.textContent="This slip has no items checked out.";return}
+if(!$("cond").checked){o.textContent="Inspect the items first. If any are damaged or lost, log an incident in Figure 7.3.";return}
+s.items.forEach(c=>find(c.n).a+=c.q);s.st="RETURNED";
+o.textContent=`${k} returned. The Student ID card can be given back and the shelf counts are updated.`;drawPend();drawInv()};
 $("rcalc").onclick=()=>{const o=$("rOut");o.hidden=false;if($("rper").value=="2"){o.textContent="Overnight and multi-day loans are not allowed. Choose an active class period.";return}
-const it=inv.find(i=>i.n==$("ritem").value),n=+$("rn").value,per=2,need=Math.ceil(n/per);
-o.textContent=it.a>=need?`${it.a} units available. Enough for ${n} students at 2 per unit.`:`Only ${it.a} units available. Suggested group size is ${Math.ceil(n/Math.max(it.a,1))} students per unit, sent to the instructor.`};
-const pend=[["SLP-0104","23-00212","Multimeter x6","PENDING"],["SLP-0105","23-00377","Oscilloscope x4","PENDING"]];
-function drawPend(){$("pend").innerHTML=pend.map((p,i)=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td><td><span class="b ${p[3]=="PENDING"?"out":"ok"}">${p[3]}</span></td><td>${p[3]=="PENDING"?`<button class="btn" style="margin:0;padding:4px 10px" onclick="pend[${i}][3]='APPROVED';drawPend()">Approve</button>`:""}</td></tr>`).join("")}
+const it=find($("ritem").value),c=+$("rn").value,need=Math.ceil(c/2);
+if(it.a==0){o.textContent="None available right now. The instructor is notified to choose another class period or item.";return}
+o.textContent=it.a>=need?`${it.a} units available. Enough for ${c} students at 2 per unit.`:`Only ${it.a} units available. Suggested group size is ${Math.ceil(c/Math.max(it.a,1))} students per unit, sent to the instructor.`};
+function drawPend(){const rows=Object.entries(slips).filter(([k,v])=>v.st=="PENDING"||v.st=="APPROVED");
+$("pendBody").innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.sid)}</td><td>${esc(txt(v.items))}</td><td><span class="b ${v.st=="PENDING"?"out":"ok"}">${v.st}</span></td><td>${v.st=="PENDING"?`<button class="btn" style="margin:0;padding:4px 10px" data-ap="${k}">Approve</button>`:""}</td></tr>`).join("")||`<tr><td colspan="5" class="mut">No pending slips.</td></tr>`}
 drawPend();
-const irec=[["OPS-2026-0041","Vernier caliper","DAMAGED","450.00","UNPAID"]];let on=42;
-function drawI(){$("irec").innerHTML=irec.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="b ${r[4]=="CLEARED"?"ok":"out"}">${r[4]}</span></td><td>${r[4]=="UNPAID"?`<button class="btn alt" style="margin:0;padding:4px 10px" onclick="irec[${i}][4]='CLEARED';drawI()">Cashier confirms payment</button>`:""}</td></tr>`).join("")}
+$("pendBody").onclick=e=>{const k=e.target.dataset.ap;if(k){slips[k].st="APPROVED";drawPend()}};
+const incRows=[["OPS-2026-0041","Vernier caliper","DAMAGED","450.00","UNPAID"]];let on=42;
+function drawI(){$("incBody").innerHTML=incRows.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="b ${r[4]=="CLEARED"?"ok":"out"}">${r[4]}</span></td><td>${r[4]=="UNPAID"?`<button class="btn alt" style="margin:0;padding:4px 10px" data-clr="${i}">Cashier confirms payment</button>`:""}</td></tr>`).join("")}
 drawI();
-$("ilog").onclick=()=>{const no="OPS-2026-00"+(on++),o=$("iOut");o.hidden=false;
-o.innerHTML=`<b>Outdoor Payment Slip ${no}</b><br>Slip: ${esc($("islip").value)}<br>Contact: ${esc($("icon").value)}<br>Item: ${esc($("iitem").value)} (${$("itype").value})<br>Amount due: PHP ${(+$("iamt").value).toFixed(2)}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.<br><br><button class="btn alt" onclick="this.textContent='Sent to printer'">Print slip</button>`;
-irec.push([no,$("iitem").value,$("itype").value,(+$("iamt").value).toFixed(2),"UNPAID"]);drawI()};
+$("incBody").onclick=e=>{const i=e.target.dataset.clr;if(i!==undefined){incRows[+i][4]="CLEARED";drawI()}};
+$("ilog").onclick=()=>{const no="OPS-2026-00"+(on++),o=$("iOut"),amt=Math.max(0,+$("iamt").value||0).toFixed(2);o.hidden=false;
+o.innerHTML=`<b>Outdoor Payment Slip ${no}</b><br>Slip: ${esc($("islip").value)}<br>Contact: ${esc($("icon").value)}<br>Item: ${esc($("iitem").value)} (${$("itype").value})<br>Amount due: PHP ${amt}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.<br><br><button class="btn alt" onclick="this.textContent='Sent to printer'">Print slip</button>`;
+incRows.push([no,$("iitem").value,$("itype").value,amt,"UNPAID"]);drawI()};
 function drawInv(){const c=$("fcat").value,s=$("fst").value;
-$("inv").innerHTML=inv.filter(i=>(c.startsWith("All")||i.cat==c)&&(s.startsWith("All")||i.s==s)).map(i=>`<tr><td>${i.c}</td><td>${i.n}</td><td>${i.a} of ${i.t}</td><td><span class="b ${bc(i.s)}">${i.s}</span></td></tr>`).join("")||`<tr><td colspan="4" class="mut">No equipment matches these filters.</td></tr>`;
-const mx=Math.max(...inv.map(i=>i.u));$("rep").innerHTML=[...inv].sort((a,b)=>b.u-a.u).map(i=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${i.n}</span><span class="mut">${i.u} loans this term</span></div><div class="bar"><i style="width:${i.u/mx*100}%"></i></div></div>`).join("")}
+$("invBody").innerHTML=stock.filter(i=>(c.startsWith("All")||i.cat==c)&&(s.startsWith("All")||st(i)==s)).map(i=>`<tr><td>${i.c}</td><td>${i.n}</td><td>${i.a} of ${i.t}</td><td><span class="b ${bc(st(i))}">${st(i)}</span></td></tr>`).join("")||`<tr><td colspan="4" class="mut">No equipment matches these filters.</td></tr>`;
+const mx=Math.max(...stock.map(i=>i.u));$("rep").innerHTML=[...stock].sort((a,b)=>b.u-a.u).map(i=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${i.n}</span><span class="mut">${i.u} loans this term</span></div><div class="bar"><i style="width:${i.u/mx*100}%"></i></div></div>`).join("")}
 $("fcat").onchange=$("fst").onchange=drawInv;drawInv();
-$("audit").onclick=()=>{const t=inv.reduce((a,i)=>a+i.t,0),a=inv.reduce((x,i)=>x+i.a,0),o=$("aOut");o.hidden=false;o.textContent=`Audit summary: ${t} units owned, ${a} on the shelf, ${inv.filter(i=>i.s=="UNDER_REPAIR").length} item type under repair. Ready for the Department Head.`};
+$("audit").onclick=()=>{const t=stock.reduce((a,i)=>a+i.t,0),a=stock.reduce((x,i)=>x+i.a,0),o=$("aOut");o.hidden=false;o.textContent=`Audit summary: ${t} units owned, ${a} on the shelf, ${stock.filter(i=>st(i)=="UNDER_REPAIR").length} item type under repair. Ready for the Department Head.`};
 </script>
 </body>
 </html>
