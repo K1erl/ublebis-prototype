@@ -1,174 +1,116 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UBLEBIS prototype</title>
-<meta name="claude:search" content="Clickable prototype of UBLEBIS, a laboratory equipment borrowing and inventory system for a university lab. Four screens: digital borrower slip with counter checkout, class period reservation, incident log with payment slip, and live inventory dashboard with reports. Sample data only.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f4f6f5;--surf:#fff;--ink:#12302f;--mut:#5c6e6d;--line:#d5dedc;--acc:#0f5c58;--accf:#fff;--warn:#b4570a;--ok:#1d7a3e;--bad:#b3261e;--chip:#e5efed}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1b1a;--surf:#152827;--ink:#e6f0ee;--mut:#9bb0ad;--line:#27403e;--acc:#5fc4bb;--accf:#06201e;--warn:#f0a35a;--ok:#6fd392;--bad:#ff8a80;--chip:#1e3735}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1b1a;--surf:#152827;--ink:#e6f0ee;--mut:#9bb0ad;--line:#27403e;--acc:#5fc4bb;--accf:#06201e;--warn:#f0a35a;--ok:#6fd392;--bad:#ff8a80;--chip:#1e3735}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:16px}
-h1{font-size:20px;margin:4px 0 2px}h2{font-size:17px;margin:0 0 4px}p{margin:0 0 10px}.mut{color:var(--mut);font-size:13px}
-nav{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
-nav button{flex:none;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
-nav button[aria-selected=true]{background:var(--acc);color:var(--accf);border-color:var(--acc)}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
-label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
-input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-.btn{background:var(--acc);color:var(--accf);border:0;border-radius:8px;padding:9px 14px;font:inherit;font-weight:500;cursor:pointer;margin-top:10px}
-.btn.alt{background:var(--chip);color:var(--ink)}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:500}
-.b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--chip)}
-.b.ok{color:var(--ok)}.b.out{color:var(--warn)}.b.rep{color:var(--bad)}
-.note{border-left:3px solid var(--acc);padding:8px 12px;background:var(--chip);border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
-.slip{border:1px dashed var(--mut);padding:14px;border-radius:6px;font-size:14px;margin-top:12px}
-.bar{height:10px;background:var(--chip);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
-[hidden]{display:none!important}
-</style>
-</head>
-<body>
-<div class="wrap">
+:root{--bg:#0f1b1b;--card:#142626;--line:#24403f;--tx:#e6f2f1;--mu:#8fb0ae;--ac:#4fd1c5;--bad:#f08a7a;--warn:#f0c36a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}h1{margin:0}h2{font-size:18px;margin:0 0 4px}h3{font-size:15px;margin:18px 0 6px}
+.sub,.hint{color:var(--mu);font-size:13px;margin:2px 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}nav button{background:var(--card);color:var(--tx);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+nav button.on{background:var(--ac);color:#06201e;font-weight:700}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px}section.on{display:block}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+input,select{width:100%;background:#0d1818;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px}.chk input{width:auto}
+button.b{background:var(--ac);color:#06201e;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}
+button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+.note{border-left:3px solid var(--ac);background:#0d1818;padding:8px 10px;margin-top:10px;font-size:13px}.note.err{border-color:var(--bad)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mu);font-weight:600}#rets td,#rets th{white-space:normal;font-size:12px}
+.tag{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:#17403c;color:var(--ac)}.tag.w{background:#4a3a14;color:var(--warn)}.tag.r{background:#4a2018;color:var(--bad)}
+.bar{height:8px;background:#0d1818;border-radius:4px;margin:3px 0 10px}.bar i{display:block;height:8px;background:var(--ac);border-radius:4px}
+#proof{border:1px dashed var(--ac);padding:14px;margin-top:12px;display:none;background:#0d1818}
+@media print{body *{visibility:hidden}#proof,#proof *{visibility:visible}#proof{position:absolute;left:0;top:0;display:block;color:#000;background:#fff;border:2px solid #000;width:100%}}
+</style></head><body><main>
 <h1>UBLEBIS</h1>
-<p class="mut">University of Batangas Laboratory Equipment Borrowing and Inventory System. Prototype with sample data.</p>
-<nav role="tablist" id="tabs"></nav>
+<p class="sub">University of Batangas Laboratory Equipment Borrowing and Inventory System. Prototype with sample data.</p>
+<nav id="nav"></nav>
 
-<section id="s1" class="card">
-<h2>Figure 7.1 Digital borrower slip and counter checkout</h2>
-<p class="mut">Pain point PP-01. Students fill this in before class. The custodian only verifies at the counter.</p>
-<div class="row">
-<div><label>Student ID</label><input id="sid" value="23-00001"></div>
-<div><label>Class schedule</label><select id="sch"><option>ENG-302-MON-09 (9:00 to 12:00)</option><option>ENG-310-TUE-13 (1:00 to 4:00)</option></select></div>
-</div>
-<label>Apparatus</label>
-<div class="row"><select id="item"></select><input id="qty" type="number" min="1" value="1" aria-label="Quantity"></div>
-<button class="btn alt" id="add">Add item</button>
-<div class="tbl"><table><thead><tr><th>Item</th><th>Qty</th><th></th></tr></thead><tbody id="cartBody"></tbody></table></div>
-<button class="btn" id="submit">Submit slip</button>
-<div id="slipOut" class="note" hidden></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-<h2>Counter checkout (custodian)</h2>
-<label>Approved slip</label><input id="chk" value="SLP-0107">
-<label><input type="checkbox" id="idc" style="width:auto"> Student ID card received and held at the counter</label>
-<label><input type="checkbox" id="cond" style="width:auto"> Items inspected, condition is good (also needed for returns)</label>
-<button class="btn" id="rel">Release apparatus</button> <button class="btn alt" id="ret">Receive return</button>
-<div id="relOut" class="note" hidden></div>
-</section>
+<section id="t1"><h2>Figure 7.1 Digital borrower slip and counter checkout</h2>
+<p class="hint">Pain point PP-01. Students fill this in before class. The custodian only verifies at the counter.</p>
+<div class="row"><div><label>Student ID</label><input id="sid" value="23-00001"></div>
+<div><label>Class schedule</label><select id="sch"></select></div></div>
+<div class="row"><div><label>Apparatus</label><select id="app"></select></div><div><label>Quantity</label><input id="qty" type="number" min="1" value="2"></div></div>
+<button class="b" id="add">Add item</button>
+<div class="tw"><table><thead><tr><th>Item</th><th>Qty</th><th></th></tr></thead><tbody id="cart"></tbody></table></div>
+<button class="b" id="submit">Submit slip</button><div id="m1"></div>
+<h3>Counter checkout (custodian)</h3>
+<label>Slip number</label><input id="cslip" value="SLP-0107">
+<label class="chk"><input type="checkbox" id="c1" checked> Student ID card received and held at the counter</label>
+<label class="chk"><input type="checkbox" id="c2" checked> Items inspected, condition is good (also needed for returns)</label>
+<div class="row"><div><label>Condition on return</label><select id="cond"><option>Good</option><option>Damaged</option><option>Lost</option></select></div>
+<div><label class="chk" style="margin-top:28px"><input type="checkbox" id="c3" checked> Student ID card given back to the student</label></div></div>
+<button class="b" id="rel">Release apparatus</button><button class="b" id="ret">Receive return</button><div id="m2"></div></section>
 
-<section id="s2" class="card" hidden>
-<h2>Figure 7.2 Class period reservation and instructor approval</h2>
-<p class="mut">Pain point PP-02. Bookings are limited to an active class period. Overnight loans are blocked.</p>
-<div class="row">
-<div><label>Section</label><select id="rsec"><option>BSCE 3-1</option><option>BSEE 3-2</option></select></div>
-<div><label>Class period</label><select id="rper"><option value="0">Monday, 9:00 to 12:00</option><option value="1">Tuesday, 1:00 to 4:00</option><option value="2">Tomorrow, overnight (not allowed)</option></select></div>
-<div><label>Apparatus</label><select id="ritem"></select></div>
-<div><label>Students in section</label><input id="rn" type="number" min="1" value="36"></div>
-</div>
-<button class="btn" id="rcalc">Check stock and group size</button>
-<div id="rOut" class="note" hidden></div>
-<h2 style="margin-top:18px">Pending approvals</h2>
-<div class="tbl"><table><thead><tr><th>Slip</th><th>Student</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody id="pendBody"></tbody></table></div>
-</section>
+<section id="t2"><h2>Figure 7.2 Class period reservation and instructor approval</h2>
+<p class="hint">Pain point PP-02. Bookings are only for active class periods. The system suggests a group size when stock is low.</p>
+<div class="row"><div><label>Class schedule</label><select id="rs"></select></div><div><label>Students in the class</label><input id="rn" type="number" min="1" value="40"></div></div>
+<label>Apparatus</label><select id="ra"></select><div id="m3"></div>
+<h3>Pending slips for the instructor</h3><div class="tw"><table><thead><tr><th>Slip</th><th>Student</th><th>Schedule</th><th>Items</th><th></th></tr></thead><tbody id="pend"></tbody></table></div></section>
 
-<section id="s3" class="card" hidden>
-<h2>Figure 7.3 Incident log and Outdoor Payment Slip</h2>
-<p class="mut">Pain point PP-03. The system records the incident and prints a slip. Cash is paid only at the Cashier Office.</p>
-<div class="row">
-<div><label>Slip</label><input id="islip" value="SLP-0098"></div>
-<div><label>Student contact number</label><input id="icon" value="09171234567"></div>
-<div><label>Apparatus</label><select id="iitem"></select></div>
-<div><label>Incident type</label><select id="itype"><option>DAMAGED</option><option>LOST</option><option>OVERDUE</option></select></div>
-<div><label>Penalty (PHP)</label><input id="iamt" type="number" value="450"></div>
-</div>
-<button class="btn" id="ilog">Log incident and create slip</button>
-<div id="iOut" class="slip" hidden></div>
-<h2 style="margin-top:18px">Incident records</h2>
-<div class="tbl"><table><thead><tr><th>Slip no.</th><th>Item</th><th>Type</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="incBody"></tbody></table></div>
-</section>
+<section id="t3"><h2>Figure 7.3 Incident log and Outdoor Payment Slip</h2>
+<p class="hint">Pain point PP-03. The system records the incident and prints a slip. Cash is paid only at the Cashier Office.</p>
+<div class="row"><div><label>Slip</label><input id="islip" value="SLP-0098"></div><div><label>Student contact number</label><input id="icon" value="09171234567"></div></div>
+<div class="row"><div><label>Apparatus</label><select id="iapp"></select></div><div><label>Incident type</label><select id="ity"><option>DAMAGED</option><option>LOST</option><option>OVERDUE</option></select></div></div>
+<label>Penalty (PHP)</label><input id="ipen" type="number" value="450">
+<button class="b" id="ilog">Log incident and create slip</button><div id="ops"></div>
+<h3>Incident records</h3><div class="tw"><table><thead><tr><th>Slip no.</th><th>Item</th><th>Type</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody id="irec"></tbody></table></div></section>
 
-<section id="s4" class="card" hidden>
-<h2>Figure 7.4 Live inventory dashboard and usage reports</h2>
-<p class="mut">Pain point PP-04. Counts update after every checkout and return.</p>
-<div class="row"><select id="fcat"><option>All categories</option><option>Electronics</option><option>Physics</option><option>Mechanics</option></select>
-<select id="fst"><option>All statuses</option><option>AVAILABLE</option><option>CHECKED_OUT</option><option>UNDER_REPAIR</option></select></div>
-<div class="tbl"><table><thead><tr><th>Code</th><th>Equipment</th><th>Available</th><th>Status</th></tr></thead><tbody id="invBody"></tbody></table></div>
-<h2 style="margin-top:18px">Usage report</h2>
-<div id="rep"></div>
-<button class="btn alt" id="audit">Create pre-semester audit summary</button>
-<div id="aOut" class="note" hidden></div>
-</section>
-</div>
+<section id="t4"><h2>Figure 7.4 Live inventory dashboard and usage reports</h2>
+<p class="hint">Pain point PP-04. Counts update after every checkout and return.</p>
+<div class="row"><select id="fc"></select><select id="fs"><option value="">All statuses</option><option>AVAILABLE</option><option>CHECKED_OUT</option><option>UNDER_REPAIR</option></select></div>
+<div class="tw"><table><thead><tr><th>Code</th><th>Equipment</th><th>Available</th><th>Status</th></tr></thead><tbody id="inv"></tbody></table></div>
+<h3>Usage report</h3><div id="use"></div><button class="b" id="aud">Create pre-semester audit summary</button><div id="m4"></div></section>
+
+<section id="t5"><h2>Figure 7.5 Return slips (proof of return)</h2>
+<p class="hint">A return slip is created every time the custodian receives a return. The student keeps it as proof that the apparatus was returned.</p>
+<label>Search by student ID or slip number</label><input id="rq" placeholder="Example: 23-00001 or SLP-0098">
+<div class="tw"><table><thead><tr><th>Return slip</th><th>Borrower slip</th><th>Student ID</th><th>Items returned</th><th>Condition</th><th>Returned at</th><th>Received by</th><th>Status</th><th></th></tr></thead><tbody id="rets"></tbody></table></div>
+<div id="proof"></div></section>
+</main>
 <script>
-const stock=[
-{c:"LAB-OSC-014",n:"Digital storage oscilloscope",cat:"Electronics",t:25,a:18,s:"",u:62},
-{c:"LAB-MMT-022",n:"Digital multimeter",cat:"Electronics",t:40,a:6,s:"",u:118},
-{c:"LAB-PSU-009",n:"DC power supply",cat:"Electronics",t:20,a:14,s:"",u:47},
-{c:"LAB-CAL-003",n:"Vernier caliper",cat:"Mechanics",t:30,a:0,s:"",u:90},
-{c:"LAB-SPR-011",n:"Spring scale set",cat:"Physics",t:15,a:0,s:"UNDER_REPAIR",u:31},
-{c:"LAB-CAM-031",n:"Digital camera",cat:"Electronics",t:6,a:4,s:"",u:20}];
-const $=id=>document.getElementById(id);
-const st=i=>i.s=="UNDER_REPAIR"?i.s:(i.a>0?"AVAILABLE":"CHECKED_OUT");
-const bc=s=>s=="AVAILABLE"?"ok":s=="CHECKED_OUT"?"out":"rep";
-const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const find=n=>stock.find(i=>i.n==n);
-const txt=a=>a.map(c=>c.n+" x"+c.q).join(", ");
-const opts=stock.map(i=>`<option>${i.n}</option>`).join("");
-["item","ritem","iitem"].forEach(i=>$(i).innerHTML=opts);
-["Figure 7.1 Borrower slip","Figure 7.2 Reservation","Figure 7.3 Incident log","Figure 7.4 Dashboard"].forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("role","tab");b.onclick=()=>show(i);$("tabs").appendChild(b)});
-function show(k){[1,2,3,4].forEach(i=>$("s"+i).hidden=i!=k+1);[...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-selected",i==k))}
-show(0);
-let cartItems=[],n=108;
-const slips={"SLP-0107":{sid:"23-00150",items:[{n:"Digital multimeter",q:2}],st:"APPROVED"},"SLP-0104":{sid:"23-00212",items:[{n:"Digital multimeter",q:6}],st:"PENDING"},"SLP-0105":{sid:"23-00377",items:[{n:"Digital storage oscilloscope",q:4}],st:"PENDING"}};
-function drawCart(){$("cartBody").innerHTML=cartItems.length?cartItems.map((c,i)=>`<tr><td>${esc(c.n)}</td><td>${c.q}</td><td><button class="btn alt" style="margin:0;padding:3px 8px" data-rm="${i}">Remove</button></td></tr>`).join(""):`<tr><td colspan="3" class="mut">No items yet. Pick an apparatus and add it.</td></tr>`}
-drawCart();
-$("cartBody").onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){cartItems.splice(+i,1);drawCart()}};
-$("add").onclick=()=>{const q=+$("qty").value;if(q>0){cartItems.push({n:$("item").value,q});drawCart()}};
-$("submit").onclick=()=>{const o=$("slipOut");o.hidden=false;
-if(!cartItems.length){const q=+$("qty").value;if(q>0)cartItems.push({n:$("item").value,q})}
-if(!cartItems.length){o.textContent="Enter a quantity of 1 or more.";return}
-const id="SLP-0"+n++;slips[id]={sid:$("sid").value,items:cartItems.slice(),st:"PENDING"};
-o.textContent=`Submitted. Slip ${id} was sent to the instructor for approval. Student ${$("sid").value}, ${$("sch").value}. Items: ${txt(cartItems)}.`;
-cartItems=[];drawCart();drawPend();o.scrollIntoView({block:"nearest"})};
-$("rel").onclick=()=>{const o=$("relOut"),k=$("chk").value.trim().toUpperCase(),s=slips[k];o.hidden=false;
-if(!s){o.textContent="Slip not found. Check the slip number.";return}
-if(s.st=="PENDING"){o.textContent="This slip is not approved by the instructor yet. Approve it in Figure 7.2 first.";return}
-if(s.st!="APPROVED"){o.textContent=`This slip is already ${s.st.replace("_"," ")}.`;return}
-if(!$("idc").checked||!$("cond").checked){o.textContent="Confirm the ID card and the item condition before releasing.";return}
-const sh=s.items.find(c=>find(c.n).a<c.q);if(sh){o.textContent=`Not enough ${sh.n} on the shelf. ${find(sh.n).a} left.`;return}
-s.items.forEach(c=>find(c.n).a-=c.q);s.st="CHECKED_OUT";
-o.textContent=`${k} released: ${txt(s.items)}. Shelf counts are updated and the return alert is set for the end of the class period.`;drawPend();drawInv()};
-$("ret").onclick=()=>{const o=$("relOut"),k=$("chk").value.trim().toUpperCase(),s=slips[k];o.hidden=false;
-if(!s){o.textContent="Slip not found. Check the slip number.";return}
-if(s.st!="CHECKED_OUT"){o.textContent="This slip has no items checked out.";return}
-if(!$("cond").checked){o.textContent="Inspect the items first. If any are damaged or lost, log an incident in Figure 7.3.";return}
-s.items.forEach(c=>find(c.n).a+=c.q);s.st="RETURNED";
-o.textContent=`${k} returned. The Student ID card can be given back and the shelf counts are updated.`;drawPend();drawInv()};
-$("rcalc").onclick=()=>{const o=$("rOut");o.hidden=false;if($("rper").value=="2"){o.textContent="Overnight and multi-day loans are not allowed. Choose an active class period.";return}
-const it=find($("ritem").value),c=+$("rn").value,need=Math.ceil(c/2);
-if(it.a==0){o.textContent="None available right now. The instructor is notified to choose another class period or item.";return}
-o.textContent=it.a>=need?`${it.a} units available. Enough for ${c} students at 2 per unit.`:`Only ${it.a} units available. Suggested group size is ${Math.ceil(c/Math.max(it.a,1))} students per unit, sent to the instructor.`};
-function drawPend(){const rows=Object.entries(slips).filter(([k,v])=>v.st=="PENDING"||v.st=="APPROVED");
-$("pendBody").innerHTML=rows.map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.sid)}</td><td>${esc(txt(v.items))}</td><td><span class="b ${v.st=="PENDING"?"out":"ok"}">${v.st}</span></td><td>${v.st=="PENDING"?`<button class="btn" style="margin:0;padding:4px 10px" data-ap="${k}">Approve</button>`:""}</td></tr>`).join("")||`<tr><td colspan="5" class="mut">No pending slips.</td></tr>`}
-drawPend();
-$("pendBody").onclick=e=>{const k=e.target.dataset.ap;if(k){slips[k].st="APPROVED";drawPend()}};
-const incRows=[["OPS-2026-0041","Vernier caliper","DAMAGED","450.00","UNPAID"]];let on=42;
-function drawI(){$("incBody").innerHTML=incRows.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="b ${r[4]=="CLEARED"?"ok":"out"}">${r[4]}</span></td><td>${r[4]=="UNPAID"?`<button class="btn alt" style="margin:0;padding:4px 10px" data-clr="${i}">Cashier confirms payment</button>`:""}</td></tr>`).join("")}
-drawI();
-$("incBody").onclick=e=>{const i=e.target.dataset.clr;if(i!==undefined){incRows[+i][4]="CLEARED";drawI()}};
-$("ilog").onclick=()=>{const no="OPS-2026-00"+(on++),o=$("iOut"),amt=Math.max(0,+$("iamt").value||0).toFixed(2);o.hidden=false;
-o.innerHTML=`<b>Outdoor Payment Slip ${no}</b><br>Slip: ${esc($("islip").value)}<br>Contact: ${esc($("icon").value)}<br>Item: ${esc($("iitem").value)} (${$("itype").value})<br>Amount due: PHP ${amt}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.<br><br><button class="btn alt" onclick="this.textContent='Sent to printer'">Print slip</button>`;
-incRows.push([no,$("iitem").value,$("itype").value,amt,"UNPAID"]);drawI()};
-function drawInv(){const c=$("fcat").value,s=$("fst").value;
-$("invBody").innerHTML=stock.filter(i=>(c.startsWith("All")||i.cat==c)&&(s.startsWith("All")||st(i)==s)).map(i=>`<tr><td>${i.c}</td><td>${i.n}</td><td>${i.a} of ${i.t}</td><td><span class="b ${bc(st(i))}">${st(i)}</span></td></tr>`).join("")||`<tr><td colspan="4" class="mut">No equipment matches these filters.</td></tr>`;
-const mx=Math.max(...stock.map(i=>i.u));$("rep").innerHTML=[...stock].sort((a,b)=>b.u-a.u).map(i=>`<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${i.n}</span><span class="mut">${i.u} loans this term</span></div><div class="bar"><i style="width:${i.u/mx*100}%"></i></div></div>`).join("")}
-$("fcat").onchange=$("fst").onchange=drawInv;drawInv();
-$("audit").onclick=()=>{const t=stock.reduce((a,i)=>a+i.t,0),a=stock.reduce((x,i)=>x+i.a,0),o=$("aOut");o.hidden=false;o.textContent=`Audit summary: ${t} units owned, ${a} on the shelf, ${stock.filter(i=>st(i)=="UNDER_REPAIR").length} item type under repair. Ready for the Department Head.`};
-</script>
-</body>
-</html>
+const $=s=>document.querySelector(s),q=(s,h)=>$(s).innerHTML=h,note=(id,t,e)=>q(id,`<div class="note${e?' err':''}">${t}</div>`);
+const inv=[{c:'LAB-OSC-014',n:'Digital storage oscilloscope',k:'Electronics',t:25,a:18,u:62},{c:'LAB-MMT-022',n:'Digital multimeter',k:'Electronics',t:40,a:4,u:118},{c:'LAB-PSU-009',n:'DC power supply',k:'Electronics',t:20,a:14,u:47},{c:'LAB-CAL-003',n:'Vernier caliper',k:'Mechanics',t:30,a:0,u:90},{c:'LAB-SPR-011',n:'Spring scale set',k:'Physics',t:15,a:0,u:31,rep:1},{c:'LAB-CAM-031',n:'Digital camera',k:'Mechanics',t:6,a:4,u:20}];
+const scheds={'ENG-302-MON-09':'9:00 to 12:00','ENG-310-TUE-13':'1:00 to 4:00'};
+const slips={'SLP-0107':{stu:'23-00001',sch:'ENG-302-MON-09',items:[['Digital multimeter',2]],st:'APPROVED'},'SLP-0098':{stu:'23-01482',sch:'ENG-310-TUE-13',items:[['Digital storage oscilloscope',1]],st:'CHECKED_OUT'}};
+let cart=[],rets=[],incs=[{no:'OPS-2026-0041',item:'Vernier caliper',ty:'DAMAGED',amt:450,paid:1},{no:'OPS-2026-0042',item:'Digital storage oscilloscope',ty:'DAMAGED',amt:450,paid:0}],nSlip=108,nRet=1,nOps=43;
+const get=n=>inv.find(i=>i.n===n),stat=i=>i.rep?'UNDER_REPAIR':i.a===0?'CHECKED_OUT':'AVAILABLE',cls=s=>s==='AVAILABLE'||s==='CLEARED'||s==='RETURNED'?'':s==='CHECKED_OUT'||s==='PENDING'||s==='APPROVED'?'w':'r';
+const itemsTxt=l=>l.map(([n,x])=>`${n} x${x}`).join(', ');
+const names=['t1','t2','t3','t4','t5'],labels=['Figure 7.1 Borrower slip','Figure 7.2 Reservation','Figure 7.3 Incident log','Figure 7.4 Dashboard','Figure 7.5 Return slips'];
+q('#nav',labels.map((l,i)=>`<button data-t="${names[i]}">${l}</button>`).join(''));
+function show(t){names.forEach(n=>{$('#'+n).classList.toggle('on',n===t);});document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
+$('#nav').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+const opts=inv.map(i=>`<option>${i.n}</option>`).join(''),sopts=Object.keys(scheds).map(s=>`<option value="${s}">${s} (${scheds[s]})</option>`).join('');
+['#app','#ra','#iapp'].forEach(s=>q(s,opts));['#sch','#rs'].forEach(s=>q(s,sopts));
+q('#fc','<option value="">All categories</option>'+[...new Set(inv.map(i=>i.k))].map(k=>`<option>${k}</option>`).join(''));
+function render(){
+ q('#cart',cart.length?cart.map(([n,x],i)=>`<tr><td>${n}</td><td>${x}</td><td><button class="g" data-r="${i}">Remove</button></td></tr>`).join(''):'<tr><td colspan="3" class="hint">No items yet. Pick an apparatus and add it.</td></tr>');
+ q('#pend',Object.entries(slips).filter(([,s])=>s.st==='PENDING').map(([k,s])=>`<tr><td>${k}</td><td>${s.stu}</td><td>${s.sch}</td><td>${itemsTxt(s.items)}</td><td><button class="g" data-a="${k}">Approve</button> <button class="g" data-x="${k}">Reject</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">No pending slips.</td></tr>');
+ q('#irec',incs.map((r,i)=>`<tr><td>${r.no}</td><td>${r.item}</td><td>${r.ty}</td><td>${r.amt.toFixed(2)}</td><td><span class="tag ${r.paid?'':'w'}">${r.paid?'CLEARED':'UNPAID'}</span></td><td>${r.paid?'':`<button class="g" data-p="${i}">Cashier confirms payment</button>`}</td></tr>`).join(''));
+ const fc=$('#fc').value,fs=$('#fs').value;
+ q('#inv',inv.filter(i=>(!fc||i.k===fc)&&(!fs||stat(i)===fs)).map(i=>`<tr><td>${i.c}</td><td>${i.n}</td><td>${i.a} of ${i.t}</td><td><span class="tag ${cls(stat(i))}">${stat(i)}</span></td></tr>`).join(''));
+ const mx=Math.max(...inv.map(i=>i.u));q('#use',[...inv].sort((a,b)=>b.u-a.u).map(i=>`<div>${i.n} <span class="hint">${i.u} loans this term</span></div><div class="bar"><i style="width:${i.u/mx*100}%"></i></div>`).join(''));
+ const k=$('#rq').value.trim().toLowerCase(),rows=rets.filter(r=>!k||r.stu.toLowerCase().includes(k)||r.slip.toLowerCase().includes(k));
+ q('#rets',rows.length?rows.map(r=>`<tr><td><b>${r.no}</b></td><td>${r.slip}</td><td>${r.stu}</td><td>${itemsTxt(r.items)}</td><td>${r.cond}</td><td>${r.at}</td><td>${r.by}</td><td><span class="tag ${r.cond==='Good'?'':'r'}">${r.cond==='Good'?'CLEARED':'WITH INCIDENT'}</span></td><td><button class="g" data-v="${r.no}">Show proof</button></td></tr>`).join(''):'<tr><td colspan="9" class="hint">No return slips yet. Use "Receive return" in Figure 7.1 to create one.</td></tr>');
+ m3()}
+function m3(){const i=get($('#ra').value),n=+$('#rn').value||0;note('#m3',i.a>=n?`${i.n}: ${i.a} available, enough for ${n} students.`:i.a===0?`${i.n}: none available for this period. Choose another apparatus or period.`:`${i.n}: only ${i.a} available for ${n} students. Suggested group size: ${Math.ceil(n/i.a)} students per item.`,i.a<n)}
+document.addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.r!==undefined){cart.splice(+d.r,1)}
+ if(d.a){slips[d.a].st='APPROVED'}if(d.x){slips[d.x].st='REJECTED'}
+ if(d.p!==undefined){incs[+d.p].paid=1}
+ if(d.v){const r=rets.find(x=>x.no===d.v);const p=$('#proof');p.style.display='block';p.innerHTML=`<h2>RETURN SLIP ${r.no}</h2><p>University of Batangas Laboratory Department<br>Proof that the apparatus was returned</p><p><b>Borrower slip:</b> ${r.slip}<br><b>Student ID:</b> ${r.stu}<br><b>Items returned:</b> ${itemsTxt(r.items)}<br><b>Condition:</b> ${r.cond}<br><b>Returned at:</b> ${r.at}<br><b>Received by custodian:</b> ${r.by}<br><b>Status:</b> ${r.cond==='Good'?'CLEARED. Student ID card returned.':'WITH INCIDENT. Settle the penalty at the Cashier Office.'}</p><button class="b" onclick="window.print()">Print slip</button>`}
+ render()});
+$('#add').onclick=()=>{const x=+$('#qty').value;if(x<1)return;const n=$('#app').value,f=cart.find(c=>c[0]===n);f?f[1]+=x:cart.push([n,x]);render()};
+$('#submit').onclick=()=>{if(!$('#sid').value.trim()||!cart.length)return note('#m1','Enter the student ID and add at least one item.',1);const no='SLP-0'+nSlip++;slips[no]={stu:$('#sid').value.trim(),sch:$('#sch').value,items:cart.map(c=>[...c]),st:'PENDING'};note('#m1',`Submitted. Slip ${no} was sent to the instructor for approval. Student ${$('#sid').value}, ${$('#sch').value}. Items: ${itemsTxt(cart)}.`);cart=[];$('#cslip').value=no;render()};
+$('#rel').onclick=()=>{const s=slips[$('#cslip').value.trim()];if(!s)return note('#m2','Slip not found.',1);if(s.st!=='APPROVED')return note('#m2',`Slip is ${s.st}. Only APPROVED slips can be released.`,1);if(!$('#c1').checked||!$('#c2').checked)return note('#m2','Check the Student ID and the item inspection first.',1);
+ for(const [n,x] of s.items)if(get(n).a<x)return note('#m2',`Not enough ${n} on the shelf.`,1);
+ s.items.forEach(([n,x])=>{get(n).a-=x;get(n).u+=x});s.st='CHECKED_OUT';note('#m2',`${$('#cslip').value} released: ${itemsTxt(s.items)}. Shelf counts are updated and the return alert is set for the end of the class period.`);render()};
+$('#ret').onclick=()=>{const k=$('#cslip').value.trim(),s=slips[k];if(!s)return note('#m2','Slip not found.',1);if(s.st!=='CHECKED_OUT')return note('#m2',`Slip is ${s.st}. Only CHECKED_OUT slips can be returned.`,1);if(!$('#c3').checked)return note('#m2','Give the Student ID card back to the student first.',1);
+ const cond=$('#cond').value;if(cond==='Good')s.items.forEach(([n,x])=>{const i=get(n);i.a=Math.min(i.t,i.a+x)});s.st='RETURNED';
+ const r={no:'RS-2026-'+String(nRet++).padStart(4,'0'),slip:k,stu:s.stu,items:s.items,cond,at:new Date().toLocaleString(),by:'STF-0214'};rets.unshift(r);
+ note('#m2',`${k} returned. Return slip <b>${r.no}</b> was created as proof of return. ${cond==='Good'?'Items are Available again.':'Log the incident in Figure 7.3.'} <button class="g" data-t2="1" onclick="show('t5')">Open return slips</button>`);render()};
+$('#ilog').onclick=()=>{const no='OPS-2026-00'+nOps++,it=$('#iapp').value,ty=$('#ity').value,am=+$('#ipen').value||0;incs.unshift({no,item:it,ty,amt:am,paid:0});
+ q('#ops',`<div class="note"><b>Outdoor Payment Slip ${no}</b><br>Slip: ${$('#islip').value}<br>Contact: ${$('#icon').value}<br>Item: ${it} (${ty})<br>Amount due: PHP ${am.toFixed(2)}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.</div>`);render()};
+$('#aud').onclick=()=>{const t=inv.reduce((a,i)=>a+i.t,0),a=inv.reduce((x,i)=>x+i.a,0),r=inv.filter(i=>i.rep).length;note('#m4',`Audit summary: ${t} units owned, ${a} on the shelf, ${r} item type under repair. Ready for the Department Head.`)};
+['#fc','#fs','#rq','#rn','#ra'].forEach(s=>$(s).addEventListener('input',render));
+show('t1');
+</script></body></html>
