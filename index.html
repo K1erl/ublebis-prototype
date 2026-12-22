@@ -14,14 +14,14 @@ input,select{width:100%;background:#0d1818;color:var(--tx);border:1px solid var(
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chk{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px}.chk input{width:auto}
 button.b{background:var(--ac);color:#06201e;border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;margin:10px 8px 0 0}
 button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
-.note{border-left:3px solid var(--ac);background:#0d1818;padding:8px 10px;margin-top:10px;font-size:13px}.note.err{border-color:var(--bad)}
+.note{border-left:3px solid var(--ac);background:#0d1818;padding:8px 10px;margin-top:10px;font-size:13px}.note.err{border-color:var(--bad)}.note.warn{border-color:var(--warn)}button.b:disabled{opacity:.45;cursor:not-allowed}
 .tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mu);font-weight:600}#rets td,#rets th,#irec td,#irec th{white-space:normal;font-size:12px;padding:7px 5px}
 .tag{padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:#17403c;color:var(--ac)}.tag.w{background:#4a3a14;color:var(--warn)}.tag.r{background:#4a2018;color:var(--bad)}
 .bar{height:8px;background:#0d1818;border-radius:4px;margin:3px 0 10px}.bar i{display:block;height:8px;background:var(--ac);border-radius:4px}
 #proof{border:1px dashed var(--ac);padding:14px;margin-top:12px;display:none;background:#0d1818}
 @media print{body *{visibility:hidden}#proof,#proof *{visibility:visible}#proof{position:absolute;left:0;top:0;display:block;color:#000;background:#fff;border:2px solid #000;width:100%}}
 #login{max-width:360px;margin:8vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:8px}[hidden]{display:none!important}
-@media print{#login{display:none}}
+@media print{#login,#proof button{display:none!important}}
 </style></head><body>
 <div id="login"><h1>UBLEBIS</h1><p class="sub">University of Batangas laboratory borrowing system<br><b>School project prototype. Do not enter your real UB password.</b></p>
 <label for="lu">Demo account</label><select id="lu"><option>Student</option><option>Instructor</option><option>Laboratory Custodian</option><option>Cashier</option><option>Department Head</option></select>
@@ -52,8 +52,15 @@ button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-
 
 <section id="t2"><h2>Figure 7.2 Class period reservation and instructor approval</h2>
 <p class="hint">Pain point PP-02. Bookings are only for active class periods. The system suggests a group size when stock is low.</p>
+<h3>Step 1: Your class</h3>
 <div class="row"><div><label>Class schedule</label><select id="rs"></select></div><div><label>Students in the class</label><input id="rn" type="number" min="1" value="40"></div></div>
-<label>Apparatus</label><select id="ra"></select><div id="m3"></div>
+<h3>Step 2: What to borrow</h3>
+<label>Apparatus</label><select id="ra"></select>
+<label>How many students will share one unit?</label><select id="rg"></select>
+<h3>Step 3: Check and submit</h3>
+<label>Student ID of class representative</label><input id="rid" placeholder="Example: 23-00001">
+<div id="m3"></div>
+<button class="b" id="rsub">Submit reservation</button><div id="m6"></div>
 <h3>Class student list (sample)</h3><div class="tw"><table><thead><tr><th>Student ID</th><th>Latest slip</th><th>Status</th></tr></thead><tbody id="list"></tbody></table></div>
 <h3>Pending slips for the instructor</h3><div id="m5"></div><div class="tw"><table><thead><tr><th>Slip</th><th>Student</th><th>Schedule</th><th>Items</th><th></th></tr></thead><tbody id="pend"></tbody></table></div></section>
 
@@ -63,7 +70,7 @@ button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-
 <div class="row"><div><label>Apparatus</label><select id="iapp"></select></div><div><label>Incident type</label><select id="ity"><option>DAMAGED</option><option>LOST</option><option>OVERDUE</option></select></div></div>
 <label>Penalty (PHP)</label><input id="ipen" type="number" value="450">
 <button class="b" id="ilog">Log incident and create slip</button><div id="ops"></div>
-<h3>Incident records</h3><div class="tw"><table><thead><tr><th>Slip no.</th><th>Item</th><th>Type</th><th>Amount</th><th>Status</th><th>Official receipt</th></tr></thead><tbody id="irec"></tbody></table></div></section>
+<h3>Incident records</h3><div class="tw"><table><thead><tr><th>Slip no.</th><th>Item</th><th>Type</th><th>Amount</th><th>Status</th><th>Official receipt</th><th>Print</th></tr></thead><tbody id="irec"></tbody></table></div></section>
 
 <section id="t4"><h2>Figure 7.4 Live inventory dashboard and usage reports</h2>
 <p class="hint">Pain point PP-04. Counts update after every checkout and return.</p>
@@ -97,12 +104,12 @@ q('#nav',labels.map((l,i)=>`<button data-t="${names[i]}">${l}</button>`).join(''
 function show(t){names.forEach(n=>{$('#'+n).classList.toggle('on',n===t);});document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render()}
 $('#nav').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
 const opts=inv.map(i=>`<option>${i.n}</option>`).join(''),sopts=Object.keys(scheds).map(s=>`<option value="${s}">${s} (${scheds[s]})</option>`).join('');
-['#app','#ra','#iapp'].forEach(s=>q(s,opts));['#sch','#rs'].forEach(s=>q(s,sopts));
+['#app','#iapp'].forEach(s=>q(s,opts));q('#ra',inv.map(i=>`<option value="${i.n}">${i.n}</option>`).join(''));['#sch','#rs'].forEach(s=>q(s,sopts));
 q('#fc','<option value="">All categories</option>'+[...new Set(inv.map(i=>i.k))].map(k=>`<option>${k}</option>`).join(''));
 function render(){
  q('#cart',cart.length?cart.map(([n,x],i)=>`<tr><td>${n}</td><td>${x}</td><td><button class="g" data-r="${i}">Remove</button></td></tr>`).join(''):'<tr><td colspan="3" class="hint">No items yet. Pick an apparatus and add it.</td></tr>');
  q('#pend',Object.entries(slips).filter(([,s])=>s.st==='PENDING').map(([k,s])=>`<tr><td>${k}</td><td>${s.stu}</td><td>${s.sch}</td><td>${itemsTxt(s.items)}</td><td><button class="g" data-a="${k}">Approve</button> <button class="g" data-x="${k}">Reject</button></td></tr>`).join('')||'<tr><td colspan="5" class="hint">No pending slips.</td></tr>');
- q('#irec',incs.map((r,i)=>`<tr><td>${r.no}</td><td>${r.item}</td><td>${r.ty}</td><td>${r.amt.toFixed(2)}</td><td><span class="tag ${r.paid?'':'w'}">${r.paid?'CLEARED':'UNPAID'}</span></td><td>${r.paid?`OR ${r.or}`:`<input id="or${i}" placeholder="OR number" style="width:110px"> <button class="g" data-p="${i}">Cashier confirms payment</button>`}</td></tr>`).join(''));
+ q('#irec',incs.map((r,i)=>`<tr><td>${r.no}</td><td>${r.item}</td><td>${r.ty}</td><td>${r.amt.toFixed(2)}</td><td><span class="tag ${r.paid?'':'w'}">${r.paid?'CLEARED':'UNPAID'}</span></td><td>${r.paid?`OR ${r.or}`:`<input id="or${i}" placeholder="OR number" style="width:110px"> <button class="g" data-p="${i}">Cashier confirms payment</button>`}</td><td><button class="g" data-o="${r.no}">${r.paid?'Print receipt':'Print slip'}</button></td></tr>`).join(''));
  const fc=$('#fc').value,fs=$('#fs').value;
  q('#inv',inv.filter(i=>(!fc||i.k===fc)&&(!fs||stat(i)===fs)).map(i=>`<tr><td>${i.c}</td><td>${i.n}</td><td>${i.a} of ${i.t}</td><td><span class="tag ${cls(stat(i))}">${stat(i)}</span></td></tr>`).join(''));
  const mx=Math.max(...inv.map(i=>i.u));q('#use',[...inv].sort((a,b)=>b.u-a.u).map(i=>`<div>${i.n} <span class="hint">${i.u} loans this term</span></div><div class="bar"><i style="width:${i.u/mx*100}%"></i></div>`).join(''));
@@ -113,11 +120,21 @@ function render(){
  q('#csum',inv.map(i=>{const c=t=>incs.filter(r=>r.item===i.n&&r.ty===t).length;return `<tr><td>${i.n}</td><td>${c('DAMAGED')}</td><td>${c('LOST')}</td><td>${c('OVERDUE')}</td><td>${i.rep?'Yes':'No'}</td></tr>`}).join(''));
  q('#usch',Object.entries(scheds).map(([k,t])=>`<tr><td>${k}</td><td>${t}</td><td>${termUse[k]+Object.values(slips).filter(x=>x.sch===k&&x.out).reduce((a,x)=>a+x.items.reduce((b,i)=>b+i[1],0),0)}</td></tr>`).join(''));
  m3()}
-function m3(){const i=get($('#ra').value),n=+$('#rn').value||0;note('#m3',i.a>=n?`${i.n}: ${i.a} available, enough for ${n} students.`:i.a===0?`${i.n}: none available for this period. Choose another apparatus or period.`:`${i.n}: only ${i.a} available for ${n} students. Suggested group size: ${Math.ceil(n/i.a)} students per item.`,i.a<n)}
+function plan(){const i=get($('#ra').value),n=+$('#rn').value||0,g=+$('#rg').value||1;return{i,n,g,u:Math.ceil(n/g)}}
+function m3(){const ra=$('#ra'),rg=$('#rg');[...ra.options].forEach(o=>{const a=get(o.value).a;o.textContent=`${o.value} (${a?a+' available':'none available'})`;o.disabled=!a});
+ const i=get(ra.value),n=+$('#rn').value||0,best=i.a&&n>0?Math.ceil(n/i.a):1,key=[i.n,n,i.a].join('|');
+ if(rg.dataset.key!==key){rg.innerHTML=Array.from({length:Math.max(4,best)},(_,k)=>`<option value="${k+1}">${k?k+1+' students per unit':'1 unit for each student'}</option>`).join('');rg.value=best;rg.dataset.key=key}
+ const p=plan(),ok=Number.isInteger(n)&&n>0&&i.a>0&&p.u<=i.a;$('#rsub').disabled=!ok;
+ const box=(c,t)=>q('#m3',`<div class="note ${c}">${t}</div>`);
+ if(!Number.isInteger(n)||n<1)return box('err','Enter the number of students in Step 1.');
+ if(!i.a)return box('err',`<b>Out of stock.</b> Choose another apparatus.`);
+ if(!ok)return box('err',`<b>Not enough.</b> You need ${p.u} units but only ${i.a} are available. Choose at least ${best} students per unit.`);
+ box(p.g>1?'warn':'',`<b>${p.g>1?'OK with grouping':'Enough for everyone'}</b><br>${$('#rs').value} (${scheds[$('#rs').value]})<br>You will reserve <b>${p.u} ${i.n}</b><br>${n} students, up to ${p.g} per unit`)}
 document.addEventListener('click',e=>{const d=e.target.dataset;
  if(d.r!==undefined){cart.splice(+d.r,1)}
  if(d.a){const short=slips[d.a].items.find(([n,x])=>x>get(n).a);if(short)return alertNote(`Not enough ${short[0]} in stock. ${d.a} stays pending.`);slips[d.a].st='APPROVED';q('#m5','')}if(d.x){slips[d.x].st='REJECTED'}
- if(d.p!==undefined){const o=$('#or'+d.p).value.trim();if(!o)return $('#or'+d.p).focus();incs[+d.p].paid=1;incs[+d.p].or=o.replace(/[<>&"]/g,'')}
+ if(d.p!==undefined){const o=$('#or'+d.p).value.trim();if(!o)return $('#or'+d.p).focus();incs[+d.p].paid=1;incs[+d.p].or=o.replace(/[<>&"]/g,'');$('#proof').style.display='none'}
+ if(d.o){const r=incs.find(x=>x.no===d.o),s=slips[r.slip];const p=$('#proof');p.style.display='block';p.innerHTML=`<h2>${r.paid?'PAYMENT RECEIPT':'OUTDOOR PAYMENT SLIP'} ${r.no}</h2><p>University of Batangas Laboratory Department</p><p><b>Borrower slip:</b> ${r.slip||'Not recorded'}<br><b>Student ID:</b> ${s?s.stu:'Not recorded'}<br><b>Contact number:</b> ${r.con||'Not recorded'}<br><b>Item:</b> ${r.item}<br><b>Incident type:</b> ${r.ty}<br><b>${r.paid?'Amount paid':'Amount due'}:</b> PHP ${r.amt.toFixed(2)}<br><b>Status:</b> ${r.paid?'CLEARED':'UNPAID'}${r.paid?`<br><b>Official receipt no.:</b> ${r.or}`:''}</p><p>${r.paid?'Keep this as your copy. The official receipt is the one issued by the Cashier Office.':'This is not an official receipt. Pay at the Cashier Office, then bring the official receipt to the laboratory.'}</p><button class="b" onclick="window.print()">${r.paid?'Print receipt':'Print slip'}</button>`;p.scrollIntoView({behavior:'smooth'})}
  if(d.c){const s=slips[d.c];const p=$('#proof');p.style.display='block';p.innerHTML=`<h2>RELEASE RECEIPT ${d.c}</h2><p>University of Batangas Laboratory Department<br>Proof of item received</p><p><b>Student ID:</b> ${s.stu}<br><b>Class schedule:</b> ${s.sch}<br><b>Items released:</b> ${itemsTxt(s.items)}<br><b>Released at:</b> ${s.out}<br><b>Released by custodian:</b> STF-0214</p><button class="b" onclick="window.print()">Print receipt</button>`}
  if(d.v){const r=rets.find(x=>x.no===d.v);const p=$('#proof');p.style.display='block';p.innerHTML=`<h2>RETURN SLIP ${r.no}</h2><p>University of Batangas Laboratory Department<br>Proof that the apparatus was returned</p><p><b>Borrower slip:</b> ${r.slip}<br><b>Student ID:</b> ${r.stu}<br><b>Items returned:</b> ${itemsTxt(r.items)}<br><b>Condition:</b> ${r.cond}<br><b>Returned at:</b> ${r.at}<br><b>Received by custodian:</b> ${r.by}<br><b>Status:</b> ${r.cond==='Good'?'CLEARED. Student ID card returned.':rstat(r)==='CLEARED'?'CLEARED. Penalty paid.':'WITH INCIDENT. Settle the penalty at the Cashier Office.'}</p><button class="b" onclick="window.print()">Print slip</button>`}
  render()});
@@ -132,10 +149,14 @@ $('#ret').onclick=()=>{const k=$('#cslip').value.trim(),s=slips[k];if(!s)return 
  if(cond!=='Good'){$('#islip').value=k;$('#iapp').value=s.items[0][0];$('#ity').value=cond==='Late'?'OVERDUE':cond.split(',')[0].toUpperCase()}
  const r={no:'RS-2026-'+String(nRet++).padStart(4,'0'),slip:k,stu:s.stu,items:s.items,cond,at:new Date().toLocaleString(),by:'STF-0214'};rets.unshift(r);
  note('#m2',`${k} returned. Return slip <b>${r.no}</b> was created as proof of return. ${cond==='Good'?'Items are Available again.':'The incident form in Figure 7.3 is filled in. <button class="g" onclick="show(\'t3\')">Open incident log</button>'} <button class="g" data-t2="1" onclick="show('t5')">Open return slips</button>`);render()};
-$('#ilog').onclick=()=>{if(!slips[$('#islip').value.trim()])return note('#ops','Slip not found.',1);const no='OPS-2026-00'+nOps++,it=$('#iapp').value,ty=$('#ity').value,am=+$('#ipen').value||0;incs.unshift({no,slip:$('#islip').value.trim(),item:it,ty,amt:am,paid:0});
- q('#ops',`<div class="note"><b>Outdoor Payment Slip ${no}</b><br>Slip: ${$('#islip').value}<br>Contact: ${$('#icon').value}<br>Item: ${it} (${ty})<br>Amount due: PHP ${am.toFixed(2)}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.</div>`);render()};
+$('#ilog').onclick=()=>{if(!slips[$('#islip').value.trim()])return note('#ops','Slip not found.',1);const no='OPS-2026-00'+nOps++,it=$('#iapp').value,ty=$('#ity').value,am=+$('#ipen').value||0;incs.unshift({no,slip:$('#islip').value.trim(),item:it,ty,amt:am,paid:0,con:$('#icon').value.replace(/[<>&"]/g,'')});
+ q('#ops',`<div class="note"><b>Outdoor Payment Slip ${no}</b><br>Slip: ${$('#islip').value}<br>Contact: ${$('#icon').value}<br>Item: ${it} (${ty})<br>Amount due: PHP ${am.toFixed(2)}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.<br><button class="g" data-o="${no}">Print slip</button></div>`);render()};
+$('#rsub').onclick=()=>{const id=$('#rid').value.replace(/[<>&"]/g,'').trim(),{i,u:x}=plan(),sc=$('#rs').value;
+ if(!id)return note('#m6','Enter the Student ID of the class representative.',1);
+ if(x>i.a)return note('#m6',i.a?`Only ${i.a} ${i.n} available. Enter a smaller number.`:`${i.n} has no units available. Choose another apparatus.`,1);
+ const no='SLP-0'+nSlip++;slips[no]={stu:id,sch:sc,items:[[i.n,x]],st:'PENDING'};$('#cslip').value=no;note('#m6',`Reservation submitted. Slip ${no} (${i.n} x${x}) is waiting for instructor approval.`);render()};
 $('#aud').onclick=()=>{const t=inv.reduce((a,i)=>a+i.t,0),a=inv.reduce((x,i)=>x+i.a,0),r=inv.filter(i=>i.rep).length;note('#m4',`Audit summary: ${t} units owned, ${a} on the shelf, ${r} item type under repair. Ready for the Department Head.`)};
-['#fc','#fs','#rq','#rn','#ra','#rs','#sid'].forEach(s=>$(s).addEventListener('input',render));
+['#fc','#fs','#rq','#rn','#ra','#rs','#rg','#sid'].forEach(s=>$(s).addEventListener('input',render));
 $('#rtime').value=new Date().toTimeString().slice(0,5);
 show('t1');
 const login=()=>{if($('#lp').value!=='demo123')return note('#lm','Wrong password. The demo password is demo123.',1);const u=$('#lu').value;q('#lm','');$('#who').textContent=u;$('#login').hidden=true;$('main').hidden=false;show({Student:'t1',Instructor:'t2','Laboratory Custodian':'t1',Cashier:'t3','Department Head':'t4'}[u])};
