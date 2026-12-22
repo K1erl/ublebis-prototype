@@ -38,7 +38,7 @@ button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-
 <label class="chk"><input type="checkbox" id="c1" checked> Student ID card received and held at the counter</label>
 <label class="chk"><input type="checkbox" id="c2" checked> Items inspected before release, condition is good</label>
 <div class="row"><div><label>Condition on return</label><select id="cond"><option>Good</option><option>Damaged</option><option>Lost</option></select></div>
-<div><label class="chk" style="margin-top:28px"><input type="checkbox" id="c3" checked> Student ID card given back to the student</label></div></div>
+<div><label>Return time (class end decides if late)</label><input id="rtime" type="time"><label class="chk"><input type="checkbox" id="c3" checked> Student ID card given back to the student</label></div></div>
 <button class="b" id="rel">Release apparatus</button><button class="b" id="ret">Receive return</button><div id="m2"></div>
 <h3>Student notices</h3><div class="tw"><table><thead><tr><th>Slip</th><th>Items</th><th>Notice to student</th></tr></thead><tbody id="ntc"></tbody></table></div></section>
 
@@ -47,7 +47,7 @@ button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-
 <div class="row"><div><label>Class schedule</label><select id="rs"></select></div><div><label>Students in the class</label><input id="rn" type="number" min="1" value="40"></div></div>
 <label>Apparatus</label><select id="ra"></select><div id="m3"></div>
 <h3>Class student list (sample)</h3><div class="tw"><table><thead><tr><th>Student ID</th><th>Latest slip</th><th>Status</th></tr></thead><tbody id="list"></tbody></table></div>
-<h3>Pending slips for the instructor</h3><div class="tw"><table><thead><tr><th>Slip</th><th>Student</th><th>Schedule</th><th>Items</th><th></th></tr></thead><tbody id="pend"></tbody></table></div></section>
+<h3>Pending slips for the instructor</h3><div id="m5"></div><div class="tw"><table><thead><tr><th>Slip</th><th>Student</th><th>Schedule</th><th>Items</th><th></th></tr></thead><tbody id="pend"></tbody></table></div></section>
 
 <section id="t3"><h2>Figure 7.3 Incident log and Outdoor Payment Slip</h2>
 <p class="hint">Pain point PP-03. The system records the incident and prints a slip. Cash is paid only at the Cashier Office.</p>
@@ -62,6 +62,7 @@ button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-
 <div class="row"><select id="fc"></select><select id="fs"><option value="">All statuses</option><option>AVAILABLE</option><option>CHECKED_OUT</option><option>UNDER_REPAIR</option></select></div>
 <div class="tw"><table><thead><tr><th>Code</th><th>Equipment</th><th>Available</th><th>Status</th></tr></thead><tbody id="inv"></tbody></table></div>
 <h3>Condition summary</h3><div class="tw"><table><thead><tr><th>Equipment</th><th>Damaged</th><th>Lost</th><th>Overdue</th><th>Under repair</th></tr></thead><tbody id="csum"></tbody></table></div>
+<h3>Usage by class schedule</h3><div class="tw"><table><thead><tr><th>Schedule</th><th>Time</th><th>Items released this term</th></tr></thead><tbody id="usch"></tbody></table></div>
 <h3>Usage report</h3><div id="use"></div><button class="b" id="aud">Department Head: request audit summary</button><div id="m4"></div></section>
 
 <section id="t5"><h2>Figure 7.5 Return slips (proof of return)</h2>
@@ -77,8 +78,11 @@ const inv=[{c:'LAB-OSC-014',n:'Digital storage oscilloscope',k:'Electronics',t:2
 const scheds={'ENG-302-MON-09':'9:00 to 12:00','ENG-310-TUE-13':'1:00 to 4:00'};
 const slips={'SLP-0107':{stu:'23-00001',sch:'ENG-302-MON-09',items:[['Digital multimeter',2]],st:'APPROVED'},'SLP-0098':{stu:'23-01482',sch:'ENG-310-TUE-13',items:[['Digital storage oscilloscope',1]],st:'CHECKED_OUT'}};
 const roster={'ENG-302-MON-09':['23-00001','23-00002','23-00003'],'ENG-310-TUE-13':['23-01482','23-01483']};
+const termUse={'ENG-302-MON-09':214,'ENG-310-TUE-13':154};
 let cart=[],rets=[],incs=[{no:'OPS-2026-0041',item:'Vernier caliper',ty:'DAMAGED',amt:450,paid:1,or:'0012345'},{no:'OPS-2026-0042',item:'Digital storage oscilloscope',ty:'DAMAGED',amt:450,paid:0}],nSlip=108,nRet=1,nOps=43;
+const rstat=r=>{if(r.cond==='Good')return 'CLEARED';const l=incs.filter(i=>i.slip===r.slip);return l.length&&l.every(i=>i.paid)?'CLEARED':'WITH INCIDENT'};
 const get=n=>inv.find(i=>i.n===n),stat=i=>i.rep?'UNDER_REPAIR':i.a===0?'CHECKED_OUT':'AVAILABLE',cls=s=>s==='AVAILABLE'||s==='CLEARED'||s==='RETURNED'?'':s==='CHECKED_OUT'||s==='PENDING'||s==='APPROVED'?'w':'r';
+const alertNote=t=>note('#m5',t,1);
 const itemsTxt=l=>l.map(([n,x])=>`${n} x${x}`).join(', ');
 const names=['t1','t2','t3','t4','t5'],labels=['Figure 7.1 Borrower slip','Figure 7.2 Reservation','Figure 7.3 Incident log','Figure 7.4 Dashboard','Figure 7.5 Return slips'];
 q('#nav',labels.map((l,i)=>`<button data-t="${names[i]}">${l}</button>`).join(''));
@@ -95,32 +99,35 @@ function render(){
  q('#inv',inv.filter(i=>(!fc||i.k===fc)&&(!fs||stat(i)===fs)).map(i=>`<tr><td>${i.c}</td><td>${i.n}</td><td>${i.a} of ${i.t}</td><td><span class="tag ${cls(stat(i))}">${stat(i)}</span></td></tr>`).join(''));
  const mx=Math.max(...inv.map(i=>i.u));q('#use',[...inv].sort((a,b)=>b.u-a.u).map(i=>`<div>${i.n} <span class="hint">${i.u} loans this term</span></div><div class="bar"><i style="width:${i.u/mx*100}%"></i></div>`).join(''));
  const k=$('#rq').value.trim().toLowerCase(),rows=rets.filter(r=>!k||r.stu.toLowerCase().includes(k)||r.slip.toLowerCase().includes(k));
- q('#rets',rows.length?rows.map(r=>`<tr><td><b>${r.no}</b></td><td>${r.slip}</td><td>${r.stu}</td><td>${itemsTxt(r.items)}</td><td>${r.cond}</td><td>${r.at}</td><td>${r.by}</td><td><span class="tag ${r.cond==='Good'?'':'r'}">${r.cond==='Good'?'CLEARED':'WITH INCIDENT'}</span></td><td><button class="g" data-v="${r.no}">Show proof</button></td></tr>`).join(''):'<tr><td colspan="9" class="hint">No return slips yet. Use "Receive return" in Figure 7.1 to create one.</td></tr>');
+ q('#rets',rows.length?rows.map(r=>`<tr><td><b>${r.no}</b></td><td>${r.slip}</td><td>${r.stu}</td><td>${itemsTxt(r.items)}</td><td>${r.cond}</td><td>${r.at}</td><td>${r.by}</td><td><span class="tag ${cls(rstat(r))}">${rstat(r)}</span></td><td><button class="g" data-v="${r.no}">Show proof</button></td></tr>`).join(''):'<tr><td colspan="9" class="hint">No return slips yet. Use "Receive return" in Figure 7.1 to create one.</td></tr>');
  q('#ntc',Object.entries(slips).filter(([,s])=>s.stu===$('#sid').value.trim()).map(([k,s])=>`<tr><td>${k}</td><td>${itemsTxt(s.items)}</td><td>${{PENDING:'Waiting for instructor approval',APPROVED:'Booking confirmed',REJECTED:'Booking rejected',CHECKED_OUT:`Released. <button class="g" data-c="${k}">Show release receipt</button>`,RETURNED:'Returned. Return slip issued'}[s.st]}</td></tr>`).join('')||'<tr><td colspan="3" class="hint">No notices for this student ID.</td></tr>');
  const sc=$('#rs').value;q('#list',[...new Set([...roster[sc],...Object.values(slips).filter(s=>s.sch===sc).map(s=>s.stu)])].map(id=>{const e=Object.entries(slips).filter(([,s])=>s.stu===id&&s.sch===sc).pop();return `<tr><td>${id}</td><td>${e?e[0]:'-'}</td><td>${e?e[1].st:'No request'}</td></tr>`}).join(''));
  q('#csum',inv.map(i=>{const c=t=>incs.filter(r=>r.item===i.n&&r.ty===t).length;return `<tr><td>${i.n}</td><td>${c('DAMAGED')}</td><td>${c('LOST')}</td><td>${c('OVERDUE')}</td><td>${i.rep?'Yes':'No'}</td></tr>`}).join(''));
+ q('#usch',Object.entries(scheds).map(([k,t])=>`<tr><td>${k}</td><td>${t}</td><td>${termUse[k]+Object.values(slips).filter(x=>x.sch===k&&x.out).reduce((a,x)=>a+x.items.reduce((b,i)=>b+i[1],0),0)}</td></tr>`).join(''));
  m3()}
 function m3(){const i=get($('#ra').value),n=+$('#rn').value||0;note('#m3',i.a>=n?`${i.n}: ${i.a} available, enough for ${n} students.`:i.a===0?`${i.n}: none available for this period. Choose another apparatus or period.`:`${i.n}: only ${i.a} available for ${n} students. Suggested group size: ${Math.ceil(n/i.a)} students per item.`,i.a<n)}
 document.addEventListener('click',e=>{const d=e.target.dataset;
  if(d.r!==undefined){cart.splice(+d.r,1)}
- if(d.a){slips[d.a].st='APPROVED'}if(d.x){slips[d.x].st='REJECTED'}
+ if(d.a){const short=slips[d.a].items.find(([n,x])=>x>get(n).a);if(short)return alertNote(`Not enough ${short[0]} in stock. ${d.a} stays pending.`);slips[d.a].st='APPROVED';q('#m5','')}if(d.x){slips[d.x].st='REJECTED'}
  if(d.p!==undefined){const o=$('#or'+d.p).value.trim();if(!o)return $('#or'+d.p).focus();incs[+d.p].paid=1;incs[+d.p].or=o.replace(/[<>&"]/g,'')}
  if(d.c){const s=slips[d.c];const p=$('#proof');p.style.display='block';p.innerHTML=`<h2>RELEASE RECEIPT ${d.c}</h2><p>University of Batangas Laboratory Department<br>Proof of item received</p><p><b>Student ID:</b> ${s.stu}<br><b>Class schedule:</b> ${s.sch}<br><b>Items released:</b> ${itemsTxt(s.items)}<br><b>Released at:</b> ${s.out}<br><b>Released by custodian:</b> STF-0214</p><button class="b" onclick="window.print()">Print receipt</button>`}
- if(d.v){const r=rets.find(x=>x.no===d.v);const p=$('#proof');p.style.display='block';p.innerHTML=`<h2>RETURN SLIP ${r.no}</h2><p>University of Batangas Laboratory Department<br>Proof that the apparatus was returned</p><p><b>Borrower slip:</b> ${r.slip}<br><b>Student ID:</b> ${r.stu}<br><b>Items returned:</b> ${itemsTxt(r.items)}<br><b>Condition:</b> ${r.cond}<br><b>Returned at:</b> ${r.at}<br><b>Received by custodian:</b> ${r.by}<br><b>Status:</b> ${r.cond==='Good'?'CLEARED. Student ID card returned.':'WITH INCIDENT. Settle the penalty at the Cashier Office.'}</p><button class="b" onclick="window.print()">Print slip</button>`}
+ if(d.v){const r=rets.find(x=>x.no===d.v);const p=$('#proof');p.style.display='block';p.innerHTML=`<h2>RETURN SLIP ${r.no}</h2><p>University of Batangas Laboratory Department<br>Proof that the apparatus was returned</p><p><b>Borrower slip:</b> ${r.slip}<br><b>Student ID:</b> ${r.stu}<br><b>Items returned:</b> ${itemsTxt(r.items)}<br><b>Condition:</b> ${r.cond}<br><b>Returned at:</b> ${r.at}<br><b>Received by custodian:</b> ${r.by}<br><b>Status:</b> ${r.cond==='Good'?'CLEARED. Student ID card returned.':rstat(r)==='CLEARED'?'CLEARED. Penalty paid.':'WITH INCIDENT. Settle the penalty at the Cashier Office.'}</p><button class="b" onclick="window.print()">Print slip</button>`}
  render()});
 $('#add').onclick=()=>{const x=+$('#qty').value;if(x<1)return;const n=$('#app').value,f=cart.find(c=>c[0]===n);f?f[1]+=x:cart.push([n,x]);render()};
-$('#submit').onclick=()=>{if(!$('#sid').value.trim()||!cart.length)return note('#m1','Enter the student ID and add at least one item.',1);const no='SLP-0'+nSlip++;slips[no]={stu:$('#sid').value.trim(),sch:$('#sch').value,items:cart.map(c=>[...c]),st:'PENDING'};note('#m1',`Submitted. Slip ${no} was sent to the instructor for approval. Student ${$('#sid').value}, ${$('#sch').value}. Items: ${itemsTxt(cart)}.`);cart=[];$('#cslip').value=no;render()};
+$('#submit').onclick=()=>{if(!$('#sid').value.trim()||!cart.length)return note('#m1','Enter the student ID and add at least one item.',1);const short=cart.find(([n,x])=>x>get(n).a);if(short)return note('#m1',`Only ${get(short[0]).a} ${short[0]} available. Remove it and add a smaller quantity.`,1);const no='SLP-0'+nSlip++;slips[no]={stu:$('#sid').value.trim(),sch:$('#sch').value,items:cart.map(c=>[...c]),st:'PENDING'};note('#m1',`Submitted. Slip ${no} was sent to the instructor for approval. Student ${$('#sid').value}, ${$('#sch').value}. Items: ${itemsTxt(cart)}.`);cart=[];$('#cslip').value=no;render()};
 $('#rel').onclick=()=>{const s=slips[$('#cslip').value.trim()];if(!s)return note('#m2','Slip not found.',1);if(s.st!=='APPROVED')return note('#m2',`Slip is ${s.st}. Only APPROVED slips can be released.`,1);if(!$('#c1').checked||!$('#c2').checked)return note('#m2','Check the Student ID and the item inspection first.',1);
  for(const [n,x] of s.items)if(get(n).a<x)return note('#m2',`Not enough ${n} on the shelf.`,1);
  s.items.forEach(([n,x])=>{get(n).a-=x;get(n).u+=x});s.st='CHECKED_OUT';s.out=new Date().toLocaleString();note('#m2',`${$('#cslip').value} released: ${itemsTxt(s.items)}. Shelf counts are updated. <button class="g" data-c="${$('#cslip').value.trim()}">Show release receipt</button>`);render()};
 $('#ret').onclick=()=>{const k=$('#cslip').value.trim(),s=slips[k];if(!s)return note('#m2','Slip not found.',1);if(s.st!=='CHECKED_OUT')return note('#m2',`Slip is ${s.st}. Only CHECKED_OUT slips can be returned.`,1);if(!$('#c3').checked)return note('#m2','Give the Student ID card back to the student first.',1);
- const cond=$('#cond').value;if(cond==='Good')s.items.forEach(([n,x])=>{const i=get(n);i.a=Math.min(i.t,i.a+x)});s.st='RETURNED';
- if(cond!=='Good'){$('#islip').value=k;$('#iapp').value=s.items[0][0];$('#ity').value=cond.toUpperCase()}
+ const end={'ENG-302-MON-09':'12:00','ENG-310-TUE-13':'16:00'}[s.sch],late=($('#rtime').value||new Date().toTimeString().slice(0,5))>end;let cond=$('#cond').value;if(cond==='Good')s.items.forEach(([n,x])=>{const i=get(n);i.a=Math.min(i.t,i.a+x)});s.st='RETURNED';
+ if(late)cond=cond==='Good'?'Late':cond+', Late';
+ if(cond!=='Good'){$('#islip').value=k;$('#iapp').value=s.items[0][0];$('#ity').value=cond==='Late'?'OVERDUE':cond.split(',')[0].toUpperCase()}
  const r={no:'RS-2026-'+String(nRet++).padStart(4,'0'),slip:k,stu:s.stu,items:s.items,cond,at:new Date().toLocaleString(),by:'STF-0214'};rets.unshift(r);
  note('#m2',`${k} returned. Return slip <b>${r.no}</b> was created as proof of return. ${cond==='Good'?'Items are Available again.':'The incident form in Figure 7.3 is filled in. <button class="g" onclick="show(\'t3\')">Open incident log</button>'} <button class="g" data-t2="1" onclick="show('t5')">Open return slips</button>`);render()};
-$('#ilog').onclick=()=>{if(!slips[$('#islip').value.trim()])return note('#ops','Slip not found.',1);const no='OPS-2026-00'+nOps++,it=$('#iapp').value,ty=$('#ity').value,am=+$('#ipen').value||0;incs.unshift({no,item:it,ty,amt:am,paid:0});
+$('#ilog').onclick=()=>{if(!slips[$('#islip').value.trim()])return note('#ops','Slip not found.',1);const no='OPS-2026-00'+nOps++,it=$('#iapp').value,ty=$('#ity').value,am=+$('#ipen').value||0;incs.unshift({no,slip:$('#islip').value.trim(),item:it,ty,amt:am,paid:0});
  q('#ops',`<div class="note"><b>Outdoor Payment Slip ${no}</b><br>Slip: ${$('#islip').value}<br>Contact: ${$('#icon').value}<br>Item: ${it} (${ty})<br>Amount due: PHP ${am.toFixed(2)}<br>Pay at the Cashier Office, then bring the receipt to the laboratory.</div>`);render()};
 $('#aud').onclick=()=>{const t=inv.reduce((a,i)=>a+i.t,0),a=inv.reduce((x,i)=>x+i.a,0),r=inv.filter(i=>i.rep).length;note('#m4',`Audit summary: ${t} units owned, ${a} on the shelf, ${r} item type under repair. Ready for the Department Head.`)};
 ['#fc','#fs','#rq','#rn','#ra','#rs','#sid'].forEach(s=>$(s).addEventListener('input',render));
+$('#rtime').value=new Date().toTimeString().slice(0,5);
 show('t1');
 </script></body></html>
