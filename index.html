@@ -20,9 +20,17 @@ button.g{background:#0d1818;color:var(--tx);border:1px solid var(--line);border-
 .bar{height:8px;background:#0d1818;border-radius:4px;margin:3px 0 10px}.bar i{display:block;height:8px;background:var(--ac);border-radius:4px}
 #proof{border:1px dashed var(--ac);padding:14px;margin-top:12px;display:none;background:#0d1818}
 @media print{body *{visibility:hidden}#proof,#proof *{visibility:visible}#proof{position:absolute;left:0;top:0;display:block;color:#000;background:#fff;border:2px solid #000;width:100%}}
-</style></head><body><main>
+#login{max-width:360px;margin:8vh auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:8px}[hidden]{display:none!important}
+@media print{#login{display:none}}
+</style></head><body>
+<div id="login"><h1>UBLEBIS</h1><p class="sub">University of Batangas laboratory borrowing system<br><b>School project prototype. Do not enter your real UB password.</b></p>
+<label for="lu">Demo account</label><select id="lu"><option>Student</option><option>Instructor</option><option>Laboratory Custodian</option><option>Cashier</option><option>Department Head</option></select>
+<label for="lp">Demo password</label><input id="lp" type="password" value="demo123" autocomplete="off">
+<button class="b" id="lb">Log in</button><div id="lm"></div></div>
+<main hidden>
 <h1>UBLEBIS</h1>
 <p class="sub">University of Batangas Laboratory Equipment Borrowing and Inventory System. Prototype with sample data.</p>
+<p class="sub">Logged in as <b id="who"></b> <button class="g" id="out">Log out</button></p>
 <nav id="nav"></nav>
 
 <section id="t1"><h2>Figure 7.1 Digital borrower slip and counter checkout</h2>
@@ -130,4 +138,7 @@ $('#aud').onclick=()=>{const t=inv.reduce((a,i)=>a+i.t,0),a=inv.reduce((x,i)=>x+
 ['#fc','#fs','#rq','#rn','#ra','#rs','#sid'].forEach(s=>$(s).addEventListener('input',render));
 $('#rtime').value=new Date().toTimeString().slice(0,5);
 show('t1');
+const login=()=>{if($('#lp').value!=='demo123')return note('#lm','Wrong password. The demo password is demo123.',1);const u=$('#lu').value;q('#lm','');$('#who').textContent=u;$('#login').hidden=true;$('main').hidden=false;show({Student:'t1',Instructor:'t2','Laboratory Custodian':'t1',Cashier:'t3','Department Head':'t4'}[u])};
+$('#lb').onclick=login;$('#lp').onkeydown=e=>{if(e.key==='Enter')login()};
+$('#out').onclick=()=>{$('main').hidden=true;$('#proof').style.display='none';$('#login').hidden=false};
 </script></body></html>
